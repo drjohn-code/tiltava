@@ -100,7 +100,7 @@ Turn these into specific, evidenced statements on the right pages (doc 06). Don'
 5. AI and technology specifics: tools, who leads it, any measured results (doc 05 §6).
 6. Tagline confirmation (doc 04); the logo is chosen (concept A).
 7. Register **tiltava.com / tiltava.ca / tiltava.lt** (all free on 2026-12-05); trademark search (CIPO, EUIPO/TMview, Lithuanian VPB).
-8. GitHub repository: `drjohn-code/tiltava` (empty on 2026-12-05). The Claude GitHub App must be installed before Claude can push to it.
+8. GitHub repository: `drjohn-code/tiltava`. All documents pushed to `main` on 2026-12-05. Next step: build with Claude Code, following `CLAUDE.md` and `docs/BUILD-PROMPT.md`.
 
 ## 8. Decision log
 
