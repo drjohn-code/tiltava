@@ -23,7 +23,7 @@
 
 Round 1 (arch, truss, keystone T) was **rejected** because it read as bridge-building.
 
-**A · Building Block T ★ recommended**
+**A · Building Block T ✅ CHOSEN (2026-12-05)**
 - A letter T made of five 3D blocks. It reads as "construction" at a glance.
 - The amber block is the one being set in place: precision and premium materials.
 - It is already drawn in 3D, so it fits a site made of 3D objects; the blocks can animate into place.
@@ -56,6 +56,6 @@ Round 1 (arch, truss, keystone T) was **rejected** because it read as bridge-bui
 
 ## Next
 
-- [ ] Client picks the concept and tagline.
+- [x] Concept A chosen. Tagline 1 is used as the brand line in the build prompt.
 - [ ] Final vector files: SVG, PDF and PNG; light, dark and one-colour versions; favicon and app icons. The wordmark is converted to outlines.
 - [ ] A short animation of the logo assembling (for the website hero / loader).

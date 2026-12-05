@@ -1,6 +1,6 @@
 # Tiltava — Project Brief
 
-*Last updated: 2026-12-05 · Status: brand round 2 (logo + tagline) → website build prompt*
+*Last updated: 2026-12-05 · Status: logo chosen (concept A, Building Block T); website build prompt written (`docs/BUILD-PROMPT.md`)*
 
 This is the master brief for the Tiltava website. The other documents go deeper:
 
@@ -98,7 +98,7 @@ Turn these into specific, evidenced statements on the right pages (doc 06). Don'
 3. Supplier and partner brands that may be named, and logo permissions.
 4. Real project data: type, size, year, city, duration, energy result. Optional: client reviews.
 5. AI and technology specifics: tools, who leads it, any measured results (doc 05 §6).
-6. Final logo concept and tagline (doc 04).
+6. Tagline confirmation (doc 04); the logo is chosen (concept A).
 7. Register **tiltava.com / tiltava.ca / tiltava.lt** (all free on 2026-12-05); trademark search (CIPO, EUIPO/TMview, Lithuanian VPB).
 8. GitHub repository: `drjohn-code/tiltava` (empty on 2026-12-05). The Claude GitHub App must be installed before Claude can push to it.
 
@@ -112,3 +112,4 @@ Turn these into specific, evidenced statements on the right pages (doc 06). Don'
 | 2026-12-05 | Digital/AI-assisted delivery is a key message, presented as "AI-assisted, engineer-approved" (doc 05) |
 | 2026-12-05 | Logo round 1 (bridge/arch/truss) rejected. Round 2 is construction-led; no bridge imagery |
 | 2026-12-05 | Client notes are background only; copy is written fresh and placed by the message map (doc 06) |
+| 2026-12-05 | Logo: **concept A, Building Block T**. Motion concept: the **Construction Sequence** (sections arrive in scaffolding, the build completes, the scaffolding is struck; the page goes from 0 % to 100 %). Full spec in `docs/BUILD-PROMPT.md` |
