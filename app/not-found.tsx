@@ -1,15 +1,9 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
 import { fontVariables } from '@/lib/fonts';
 import lt from '@/messages/lt.json';
 import en from '@/messages/en.json';
 import './globals.css';
-
-export const metadata: Metadata = {
-  title: { absolute: `${lt['404'].metaTitle} · ${en['404'].metaTitle}` },
-  robots: { index: false, follow: true },
-};
 
 /**
  * 404 for addresses outside /lt and /en. We can't know the language, so it
@@ -18,7 +12,12 @@ export const metadata: Metadata = {
 export default function GlobalNotFound() {
   return (
     <html lang="lt" className={fontVariables}>
-      <body className="blueprint-grid min-h-svh">
+      <head>
+        {/* Next doesn't apply route metadata to a not-found page with its own <html>. */}
+        <title>{`${lt['404'].metaTitle} · ${en['404'].metaTitle}`}</title>
+        <meta name="robots" content="noindex, follow" />
+      </head>
+      <body className="min-h-svh blueprint-grid">
         <main className="container-site flex min-h-svh flex-col justify-center gap-12 py-16">
           <Logo variant="light" layout="horizontal" />
           <div className="grid gap-12 md:grid-cols-2">

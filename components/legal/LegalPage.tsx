@@ -75,7 +75,7 @@ export function legalPage(key: LegalKey) {
             <header className="mt-8 max-w-[72ch]">
               <h1>{doc.h1}</h1>
               {doc.lead && <p className="mt-6 text-lg text-graphite">{doc.lead}</p>}
-              <p className="mono-label mt-6 text-graphite">
+              <p className="mt-6 mono-label text-graphite">
                 {t('article.updated')}:{' '}
                 <time dateTime={doc.updated}>{formatDate(doc.updated, locale)}</time>
               </p>

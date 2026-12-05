@@ -18,7 +18,8 @@ const variants: Record<Variant, Record<Tone, string>> = {
     dark: 'border-2 border-lime text-lime hover:bg-lime hover:text-steel',
   },
   ghost: {
-    light: 'text-steel underline decoration-amber decoration-2 underline-offset-4 hover:decoration-steel',
+    light:
+      'text-steel underline decoration-amber decoration-2 underline-offset-4 hover:decoration-steel',
     dark: 'text-lime underline decoration-amber decoration-2 underline-offset-4 hover:decoration-lime',
   },
 };

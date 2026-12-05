@@ -31,7 +31,7 @@ export const ORGANIZATION = {
 
 export interface Office {
   id: 'vancouver' | 'toronto' | 'vilnius';
-  /** Everything below is [CONFIRM]; an office only appears in schema once all required fields are set. */
+  /** [CONFIRM: office name, address, phone, email, hours, coordinates] An office appears in schema only once these are set. */
   name: string | null;
   streetAddress: string | null;
   addressLocality: string;

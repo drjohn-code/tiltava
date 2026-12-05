@@ -20,7 +20,7 @@ export async function Footer({ locale }: { locale: Locale }) {
         <div className="lg:col-span-4">
           <Logo variant="dark" layout="stacked" symbolClassName="h-16" />
           <p className="mt-6 max-w-xs text-mist">{t('footer.tagline')}</p>
-          <p className="mono-label mt-4 max-w-xs text-mist">{t('footer.markets')}</p>
+          <p className="mt-4 max-w-xs mono-label text-mist">{t('footer.markets')}</p>
         </div>
 
         <nav aria-labelledby="footer-site" className="lg:col-span-5">

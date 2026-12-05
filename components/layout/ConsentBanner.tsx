@@ -25,7 +25,13 @@ export interface ConsentStrings {
  * crawlers or the no-JS page) and only while no choice is stored. Footer links
  * marked `data-consent-open` reopen it in settings mode.
  */
-export function ConsentBanner({ strings, policyHref }: { strings: ConsentStrings; policyHref: string }) {
+export function ConsentBanner({
+  strings,
+  policyHref,
+}: {
+  strings: ConsentStrings;
+  policyHref: string;
+}) {
   const raw = useSyncExternalStore(
     consentStore.subscribe,
     consentStore.getSnapshot,
@@ -40,7 +46,8 @@ export function ConsentBanner({ strings, policyHref }: { strings: ConsentStrings
 
   useEffect(() => {
     function onClick(event: MouseEvent) {
-      const target = event.target instanceof Element ? event.target.closest('[data-consent-open]') : null;
+      const target =
+        event.target instanceof Element ? event.target.closest('[data-consent-open]') : null;
       if (!target) return;
       event.preventDefault();
       setDraft(null);
@@ -89,7 +96,10 @@ export function ConsentBanner({ strings, policyHref }: { strings: ConsentStrings
         </p>
         <p className="mt-2 text-small">
           {strings.text}{' '}
-          <a href={policyHref} className="underline decoration-amber decoration-2 underline-offset-2">
+          <a
+            href={policyHref}
+            className="underline decoration-amber decoration-2 underline-offset-2"
+          >
             {strings.policy}
           </a>
         </p>
@@ -188,7 +198,7 @@ function ConsentRow({
       <div>
         <label htmlFor={id} className="font-semibold">
           {label}
-          {note && <span className="mono-label ml-2 text-graphite">{note}</span>}
+          {note && <span className="ml-2 mono-label text-graphite">{note}</span>}
         </label>
         <p id={`${id}-text`} className="text-small text-graphite">
           {text}

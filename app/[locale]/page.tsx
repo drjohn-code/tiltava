@@ -44,11 +44,7 @@ export default async function HomePage({ params }: Props) {
           webPage({ url, name: home.title, description: home.description, locale }),
         )}
       />
-      <Hero
-        content={home.hero}
-        quoteHref={href(locale, 'contact')}
-        methodHref={METHOD_ANCHOR}
-      />
+      <Hero content={home.hero} quoteHref={href(locale, 'contact')} methodHref={METHOD_ANCHOR} />
     </SiteFrame>
   );
 }

@@ -24,7 +24,7 @@ export function LanguageSwitch({
 
   return (
     <nav aria-label={label}>
-      <ul className="mono-label flex items-center">
+      <ul className="flex items-center mono-label">
         {locales.map((l, i) => {
           const code = l.toUpperCase();
           const target = alternates[l] ?? `/${l}`;

@@ -31,7 +31,7 @@ export function Hero({
       className="relative isolate overflow-hidden bg-steel text-lime"
       data-stage="0"
     >
-      <div aria-hidden="true" className="blueprint-grid-dark absolute inset-0 -z-10" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 blueprint-grid-dark" />
       <div className="container-site grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-12 lg:gap-6 lg:py-24">
         <div className="lg:col-span-6 xl:col-span-5">
           <p className="mono-label text-amber">{content.eyebrow}</p>
@@ -47,7 +47,7 @@ export function Hero({
               {content.ctaSecondary}
             </Button>
           </div>
-          <ul className="mono-label mt-10 flex flex-wrap gap-x-3 gap-y-2 text-mist">
+          <ul className="mt-10 flex flex-wrap gap-x-3 gap-y-2 mono-label text-mist">
             {content.trust.map((item, i) => (
               <li key={item} className="flex items-center gap-3">
                 {i > 0 && <span aria-hidden="true">·</span>}

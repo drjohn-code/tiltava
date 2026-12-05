@@ -16,11 +16,11 @@ export interface ServiceEntry {
   markets: readonly Market[];
 }
 
-const s = (
-  id: string,
-  lt: string | null,
-  markets: readonly Market[],
-): ServiceEntry => ({ id, slugs: lt ? { en: id, lt } : { en: id }, markets });
+const s = (id: string, lt: string | null, markets: readonly Market[]): ServiceEntry => ({
+  id,
+  slugs: lt ? { en: id, lt } : { en: id },
+  markets,
+});
 
 export const SERVICES: readonly ServiceEntry[] = [
   s('new-homes', 'namu-statyba-iki-rakto', ['CA', 'LT']),
@@ -62,8 +62,18 @@ export interface CityEntry {
 
 export const CITIES: readonly CityEntry[] = [
   { id: 'vancouver', slugs: { en: 'vancouver' }, market: 'CA', region: 'greater-vancouver' },
-  { id: 'north-vancouver', slugs: { en: 'north-vancouver' }, market: 'CA', region: 'greater-vancouver' },
-  { id: 'west-vancouver', slugs: { en: 'west-vancouver' }, market: 'CA', region: 'greater-vancouver' },
+  {
+    id: 'north-vancouver',
+    slugs: { en: 'north-vancouver' },
+    market: 'CA',
+    region: 'greater-vancouver',
+  },
+  {
+    id: 'west-vancouver',
+    slugs: { en: 'west-vancouver' },
+    market: 'CA',
+    region: 'greater-vancouver',
+  },
   { id: 'burnaby', slugs: { en: 'burnaby' }, market: 'CA', region: 'greater-vancouver' },
   { id: 'surrey', slugs: { en: 'surrey' }, market: 'CA', region: 'greater-vancouver' },
   { id: 'toronto', slugs: { en: 'toronto' }, market: 'CA', region: 'greater-toronto' },

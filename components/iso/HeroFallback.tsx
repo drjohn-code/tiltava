@@ -83,7 +83,15 @@ export function HeroFallback({ className }: { className?: string }) {
       {/* Survey stakes with amber couplers at the plot corners. */}
       {[TOP, RIGHT, bottom, LEFT].map((p, i) => (
         <g key={i}>
-          <line x1={p.x} y1={p.y} x2={p.x} y2={p.y - 22} stroke="#C9D2DE" strokeOpacity="0.6" strokeWidth="1.5" />
+          <line
+            x1={p.x}
+            y1={p.y}
+            x2={p.x}
+            y2={p.y - 22}
+            stroke="#C9D2DE"
+            strokeOpacity="0.6"
+            strokeWidth="1.5"
+          />
           <circle cx={p.x} cy={p.y - 22} r="3" fill="#E9A23B" />
         </g>
       ))}

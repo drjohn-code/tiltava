@@ -134,7 +134,13 @@ export function generalContractor(office: Office): GeneralContractor | null {
       addressCountry: office.addressCountry,
     },
     ...(office.geo
-      ? { geo: { '@type': 'GeoCoordinates', latitude: office.geo.latitude, longitude: office.geo.longitude } }
+      ? {
+          geo: {
+            '@type': 'GeoCoordinates',
+            latitude: office.geo.latitude,
+            longitude: office.geo.longitude,
+          },
+        }
       : {}),
     ...(office.openingHours ? { openingHours: office.openingHours } : {}),
     areaServed: office.areaServed.map((name) => ({ '@type': 'AdministrativeArea', name })),

@@ -74,8 +74,14 @@ async function main() {
   const dark = await readSymbol('tiltava-symbol-on-dark.svg');
 
   // Brand copies (CLAUDE.md: copy the symbols to public/brand/).
-  await writeFile(path.join(pub, 'brand', 'tiltava-symbol-on-light.svg'), withAccessibleName(light.svg));
-  await writeFile(path.join(pub, 'brand', 'tiltava-symbol-on-dark.svg'), withAccessibleName(dark.svg));
+  await writeFile(
+    path.join(pub, 'brand', 'tiltava-symbol-on-light.svg'),
+    withAccessibleName(light.svg),
+  );
+  await writeFile(
+    path.join(pub, 'brand', 'tiltava-symbol-on-dark.svg'),
+    withAccessibleName(dark.svg),
+  );
 
   // Favicons: the on-dark symbol on a Steel rounded square.
   const iconSvg = onSquare(dark.inner, { rounded: true });

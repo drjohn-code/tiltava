@@ -12,6 +12,11 @@ export default defineConfig([
     files: ['**/*.{ts,tsx}'],
     rules: { ...jsxA11y.flatConfigs.recommended.rules },
   },
+  // CommonJS config files (Lighthouse CI) use require() by definition.
+  {
+    files: ['**/*.cjs'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
   globalIgnores([
     '.next/**',
     'out/**',

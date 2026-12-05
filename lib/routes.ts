@@ -22,18 +22,73 @@ interface StaticRoute {
 
 export const STATIC_ROUTES = {
   home: { internal: '/', paths: { lt: '/', en: '/' }, status: 'live', phase: 1 },
-  services: { internal: '/services', paths: { lt: '/paslaugos', en: '/services' }, status: 'planned', phase: 4 },
-  locations: { internal: '/locations', paths: { lt: '/vietoves', en: '/locations' }, status: 'planned', phase: 5 },
-  technology: { internal: '/technology', paths: { lt: '/technologijos', en: '/technology' }, status: 'planned', phase: 4 },
-  materials: { internal: '/materials', paths: { lt: '/medziagos', en: '/materials' }, status: 'planned', phase: 4 },
-  projects: { internal: '/projects', paths: { lt: '/projektai', en: '/projects' }, status: 'planned', phase: 6 },
-  about: { internal: '/about', paths: { lt: '/apie-mus', en: '/about' }, status: 'planned', phase: 4 },
-  guides: { internal: '/guides', paths: { lt: '/patarimai', en: '/guides' }, status: 'planned', phase: 6 },
-  costEstimator: { internal: '/cost-estimator', paths: { lt: '/kainos-skaiciuokle', en: '/cost-estimator' }, status: 'planned', phase: 7 },
+  services: {
+    internal: '/services',
+    paths: { lt: '/paslaugos', en: '/services' },
+    status: 'planned',
+    phase: 4,
+  },
+  locations: {
+    internal: '/locations',
+    paths: { lt: '/vietoves', en: '/locations' },
+    status: 'planned',
+    phase: 5,
+  },
+  technology: {
+    internal: '/technology',
+    paths: { lt: '/technologijos', en: '/technology' },
+    status: 'planned',
+    phase: 4,
+  },
+  materials: {
+    internal: '/materials',
+    paths: { lt: '/medziagos', en: '/materials' },
+    status: 'planned',
+    phase: 4,
+  },
+  projects: {
+    internal: '/projects',
+    paths: { lt: '/projektai', en: '/projects' },
+    status: 'planned',
+    phase: 6,
+  },
+  about: {
+    internal: '/about',
+    paths: { lt: '/apie-mus', en: '/about' },
+    status: 'planned',
+    phase: 4,
+  },
+  guides: {
+    internal: '/guides',
+    paths: { lt: '/patarimai', en: '/guides' },
+    status: 'planned',
+    phase: 6,
+  },
+  costEstimator: {
+    internal: '/cost-estimator',
+    paths: { lt: '/kainos-skaiciuokle', en: '/cost-estimator' },
+    status: 'planned',
+    phase: 7,
+  },
   faq: { internal: '/faq', paths: { lt: '/duk', en: '/faq' }, status: 'planned', phase: 6 },
-  contact: { internal: '/contact', paths: { lt: '/kontaktai', en: '/contact' }, status: 'planned', phase: 4 },
-  privacy: { internal: '/privacy', paths: { lt: '/privatumas', en: '/privacy' }, status: 'live', phase: 1 },
-  cookies: { internal: '/cookies', paths: { lt: '/slapukai', en: '/cookies' }, status: 'live', phase: 1 },
+  contact: {
+    internal: '/contact',
+    paths: { lt: '/kontaktai', en: '/contact' },
+    status: 'planned',
+    phase: 4,
+  },
+  privacy: {
+    internal: '/privacy',
+    paths: { lt: '/privatumas', en: '/privacy' },
+    status: 'live',
+    phase: 1,
+  },
+  cookies: {
+    internal: '/cookies',
+    paths: { lt: '/slapukai', en: '/cookies' },
+    status: 'live',
+    phase: 1,
+  },
   terms: { internal: '/terms', paths: { lt: '/salygos', en: '/terms' }, status: 'live', phase: 1 },
 } as const satisfies Record<string, StaticRoute>;
 
@@ -41,13 +96,22 @@ export type StaticKey = keyof typeof STATIC_ROUTES;
 
 /** Dynamic route patterns; the slugs themselves are localized (see catalogue.ts). */
 export const DYNAMIC_ROUTES = {
-  service: { internal: '/services/[service]', paths: { lt: '/paslaugos/[service]', en: '/services/[service]' } },
+  service: {
+    internal: '/services/[service]',
+    paths: { lt: '/paslaugos/[service]', en: '/services/[service]' },
+  },
   serviceCity: {
     internal: '/services/[service]/[city]',
     paths: { lt: '/paslaugos/[service]/[city]', en: '/services/[service]/[city]' },
   },
-  location: { internal: '/locations/[city]', paths: { lt: '/vietoves/[city]', en: '/locations/[city]' } },
-  project: { internal: '/projects/[slug]', paths: { lt: '/projektai/[slug]', en: '/projects/[slug]' } },
+  location: {
+    internal: '/locations/[city]',
+    paths: { lt: '/vietoves/[city]', en: '/locations/[city]' },
+  },
+  project: {
+    internal: '/projects/[slug]',
+    paths: { lt: '/projektai/[slug]', en: '/projects/[slug]' },
+  },
   guide: { internal: '/guides/[slug]', paths: { lt: '/patarimai/[slug]', en: '/guides/[slug]' } },
 } as const;
 
@@ -74,7 +138,9 @@ export function localizedPath(locale: Locale, ref: PageRef): string | null {
   switch (ref.key) {
     case 'service': {
       const slug = findById(SERVICES, ref.id)?.slugs[locale];
-      return slug ? prefixed(locale, DYNAMIC_ROUTES.service.paths[locale].replace('[service]', slug)) : null;
+      return slug
+        ? prefixed(locale, DYNAMIC_ROUTES.service.paths[locale].replace('[service]', slug))
+        : null;
     }
     case 'serviceCity': {
       const service = findById(SERVICES, ref.serviceId)?.slugs[locale];
@@ -82,17 +148,23 @@ export function localizedPath(locale: Locale, ref: PageRef): string | null {
       if (!service || !city) return null;
       return prefixed(
         locale,
-        DYNAMIC_ROUTES.serviceCity.paths[locale].replace('[service]', service).replace('[city]', city),
+        DYNAMIC_ROUTES.serviceCity.paths[locale]
+          .replace('[service]', service)
+          .replace('[city]', city),
       );
     }
     case 'location': {
       const slug = findById(LOCATIONS, ref.id)?.slugs[locale];
-      return slug ? prefixed(locale, DYNAMIC_ROUTES.location.paths[locale].replace('[city]', slug)) : null;
+      return slug
+        ? prefixed(locale, DYNAMIC_ROUTES.location.paths[locale].replace('[city]', slug))
+        : null;
     }
     case 'project':
     case 'guide': {
       const slug = ref.slugs[locale];
-      return slug ? prefixed(locale, DYNAMIC_ROUTES[ref.key].paths[locale].replace('[slug]', slug)) : null;
+      return slug
+        ? prefixed(locale, DYNAMIC_ROUTES[ref.key].paths[locale].replace('[slug]', slug))
+        : null;
     }
     default:
       return prefixed(locale, STATIC_ROUTES[ref.key].paths[locale]);
@@ -127,7 +199,9 @@ export function isLive(ref: PageRef): boolean {
 }
 
 export function liveStaticKeys(): StaticKey[] {
-  return (Object.keys(STATIC_ROUTES) as StaticKey[]).filter((k) => STATIC_ROUTES[k].status === 'live');
+  return (Object.keys(STATIC_ROUTES) as StaticKey[]).filter(
+    (k) => STATIC_ROUTES[k].status === 'live',
+  );
 }
 
 export function absoluteUrl(path: string): string {

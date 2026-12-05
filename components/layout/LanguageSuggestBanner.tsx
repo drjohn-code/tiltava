@@ -62,7 +62,8 @@ export function LanguageSuggestBanner({
   useEffect(() => {
     // Remember explicit choices made with the header's LT | EN switch.
     function onClick(event: MouseEvent) {
-      const el = event.target instanceof Element ? event.target.closest('[data-lang-choice]') : null;
+      const el =
+        event.target instanceof Element ? event.target.closest('[data-lang-choice]') : null;
       const value = el?.getAttribute('data-lang-choice');
       if (value === 'lt' || value === 'en') storeChoice(value);
     }
@@ -82,7 +83,9 @@ export function LanguageSuggestBanner({
       }
       fetch('/api/geo', { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : { country: null }))
-        .then((data: { country: string | null }) => show(decideFromCountry(pageLocale, data.country)))
+        .then((data: { country: string | null }) =>
+          show(decideFromCountry(pageLocale, data.country)),
+        )
         .catch(() => {});
     });
 

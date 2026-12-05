@@ -9,10 +9,15 @@ export const dynamic = 'force-static';
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return locales.flatMap((locale) => liveStaticKeys().map((key) => ({ locale, key: `${key}.png` })));
+  return locales.flatMap((locale) =>
+    liveStaticKeys().map((key) => ({ locale, key: `${key}.png` })),
+  );
 }
 
-export async function GET(_req: Request, { params }: { params: Promise<{ locale: string; key: string }> }) {
+export async function GET(
+  _req: Request,
+  { params }: { params: Promise<{ locale: string; key: string }> },
+) {
   const { locale, key: file } = await params;
   const key = file.replace(/\.png$/, '');
   if (!isLocale(locale)) notFound();

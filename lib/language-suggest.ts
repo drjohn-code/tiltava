@@ -15,9 +15,7 @@ import { isLocale, type Locale } from './locales';
 export const LANG_CHOICE_KEY = 'tiltava.lang';
 
 export type Decision =
-  | { kind: 'none' }
-  | { kind: 'suggest'; locale: Locale }
-  | { kind: 'ask-country' };
+  { kind: 'none' } | { kind: 'suggest'; locale: Locale } | { kind: 'ask-country' };
 
 export function preferredLocale(languages: readonly string[]): Locale | null {
   for (const tag of languages) {
@@ -34,7 +32,8 @@ export function decideFromBrowser(
 ): Decision {
   if (storedChoice) return { kind: 'none' };
   const preferred = preferredLocale(languages);
-  if (preferred) return preferred === pageLocale ? { kind: 'none' } : { kind: 'suggest', locale: preferred };
+  if (preferred)
+    return preferred === pageLocale ? { kind: 'none' } : { kind: 'suggest', locale: preferred };
   return { kind: 'ask-country' };
 }
 

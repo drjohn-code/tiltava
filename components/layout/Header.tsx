@@ -40,7 +40,7 @@ export async function Header({
               <li key={key}>
                 <Link
                   href={href(locale, key)}
-                  className="inline-flex min-h-11 items-center px-3 text-[0.95rem] font-medium text-steel underline-offset-[6px] decoration-amber decoration-2 hover:underline"
+                  className="inline-flex min-h-11 items-center px-3 text-[0.95rem] font-medium text-steel decoration-amber decoration-2 underline-offset-[6px] hover:underline"
                 >
                   {t(`nav.${key}`)}
                 </Link>

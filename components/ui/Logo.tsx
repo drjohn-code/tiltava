@@ -51,11 +51,7 @@ export function Logo({
 
   if (layout === 'symbol') {
     return (
-      <LogoSymbol
-        variant={variant}
-        decorative={false}
-        className={symbolClassName ?? className}
-      />
+      <LogoSymbol variant={variant} decorative={false} className={symbolClassName ?? className} />
     );
   }
 
