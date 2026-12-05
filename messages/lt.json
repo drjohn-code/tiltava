@@ -1,0 +1,86 @@
+{
+  "nav": {
+    "services": "Paslaugos",
+    "projects": "Projektai",
+    "technology": "Technologijos ir DI",
+    "materials": "Medžiagos",
+    "about": "Apie mus",
+    "guides": "Patarimai",
+    "contact": "Kontaktai",
+    "faq": "DUK",
+    "privacy": "Privatumo politika",
+    "cookies": "Slapukų politika",
+    "terms": "Sąlygos"
+  },
+  "cta": {
+    "quote": "Gauti pasiūlymą",
+    "howWeBuild": "Kaip mes statome",
+    "readMore": "Skaityti daugiau",
+    "allServices": "Visos paslaugos",
+    "allGuides": "Visi patarimai",
+    "viewProject": "Žiūrėti projektą"
+  },
+  "lang": {
+    "suggestToLt": "Atrodo, kad jums patogiau lietuviškai. Pereiti į lietuvių kalbą?",
+    "switch": "Pereiti",
+    "stay": "Likti",
+    "label": "Kalba",
+    "name": "lietuvių kalba",
+    "close": "Uždaryti pasiūlymą"
+  },
+  "meter": {
+    "label": "Statybos eiga"
+  },
+  "footer": {
+    "tagline": "Išmaniau suprojektuota. Tvirčiau pastatyta.",
+    "rights": "© {year} Tiltava. Visos teisės saugomos.",
+    "privacy": "Privatumo politika",
+    "cookies": "Slapukų politika",
+    "terms": "Sąlygos",
+    "cookieSettings": "Slapukų nustatymai",
+    "siteHeading": "Svetainė",
+    "legalHeading": "Teisinė informacija",
+    "markets": "Didžiojo Vankuverio ir Didžiojo Toronto regionai Kanadoje · Lietuva"
+  },
+  "consent": {
+    "title": "Slapukai",
+    "text": "Naudojame būtinuosius slapukus, kad svetainė veiktų. Gavę jūsų sutikimą, naudosime ir analitinius slapukus svetainei tobulinti.",
+    "accept": "Sutinku",
+    "reject": "Atmesti",
+    "settings": "Nustatymai",
+    "save": "Išsaugoti pasirinkimą",
+    "policy": "Slapukų politika",
+    "alwaysOn": "Visada įjungti",
+    "necessary": "Būtinieji",
+    "necessaryText": "Reikalingi, kad svetainė veiktų ir prisimintų jūsų pasirinkimus. Jų išjungti negalima.",
+    "analytics": "Analitiniai",
+    "analyticsText": "Padeda suprasti, kaip lankytojai naudojasi svetaine, kad galėtume ją tobulinti.",
+    "marketing": "Rinkodaros",
+    "marketingText": "Leidžia įvertinti, kaip veikia mūsų reklama."
+  },
+  "404": {
+    "title": "Šis puslapis dar nepastatytas.",
+    "body": "Adresas galėjo pasikeisti. Grįžkite į pradžią arba parašykite mums.",
+    "home": "Į pradžią",
+    "services": "Paslaugos",
+    "contact": "Parašykite mums",
+    "metaTitle": "Puslapis nerastas | Tiltava"
+  },
+  "breadcrumbs": {
+    "home": "Pradžia",
+    "label": "Naršymo kelias"
+  },
+  "article": {
+    "updated": "Atnaujinta",
+    "reviewedBy": "Peržiūrėjo"
+  },
+  "a11y": {
+    "skip": "Pereiti prie turinio",
+    "mainNav": "Pagrindinis meniu",
+    "footerNav": "Svetainės meniu",
+    "legalNav": "Teisinė informacija",
+    "homeLink": "Tiltava – pradžia",
+    "menuOpen": "Meniu",
+    "menuClose": "Uždaryti meniu"
+  }
+}
