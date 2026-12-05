@@ -1,0 +1,67 @@
+import { HeroFallback } from '@/components/iso/HeroFallback';
+import { Button } from '@/components/ui/Button';
+import { Confirmable } from '@/components/ui/Confirmable';
+
+export interface HeroContent {
+  eyebrow: string;
+  h1: string;
+  lead: string;
+  ctaPrimary: string;
+  ctaSecondary: string;
+  trust: string[];
+}
+
+/**
+ * Hero, "Site survey, 0 %" (§7.4). The text column is server-rendered and is
+ * the LCP element; nothing animates it in. The visual on the right is the
+ * static fallback until <HeroSite /> (3D) lands in Phase 3.
+ */
+export function Hero({
+  content,
+  quoteHref,
+  methodHref,
+}: {
+  content: HeroContent;
+  quoteHref: string;
+  methodHref: string;
+}) {
+  return (
+    <section
+      aria-labelledby="hero-title"
+      className="relative isolate overflow-hidden bg-steel text-lime"
+      data-stage="0"
+    >
+      <div aria-hidden="true" className="blueprint-grid-dark absolute inset-0 -z-10" />
+      <div className="container-site grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-12 lg:gap-6 lg:py-24">
+        <div className="lg:col-span-6 xl:col-span-5">
+          <p className="mono-label text-amber">{content.eyebrow}</p>
+          <h1 id="hero-title" className="mt-5">
+            {content.h1}
+          </h1>
+          <p className="mt-6 max-w-xl text-lg text-mist">{content.lead}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button href={quoteHref} tone="dark">
+              {content.ctaPrimary}
+            </Button>
+            <Button href={methodHref} variant="secondary" tone="dark">
+              {content.ctaSecondary}
+            </Button>
+          </div>
+          <ul className="mono-label mt-10 flex flex-wrap gap-x-3 gap-y-2 text-mist">
+            {content.trust.map((item, i) => (
+              <li key={item} className="flex items-center gap-3">
+                {i > 0 && <span aria-hidden="true">·</span>}
+                <span>
+                  <Confirmable text={item} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="mx-auto w-full max-w-md lg:col-span-6 lg:max-w-none xl:col-span-7">
+          <HeroFallback className="h-auto w-full" />
+        </div>
+      </div>
+    </section>
+  );
+}
