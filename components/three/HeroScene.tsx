@@ -45,7 +45,12 @@ export function HeroScene({ labels }: { labels: HeroSceneLabels }) {
       const quality = await detectQuality();
       if (disposed || !quality.settings.webgl || !canvas.current) return;
       if (quality.gpu && SOFTWARE_GPU.test(quality.gpu)) return;
-      const { mountHero } = await import('./hero-engine');
+      let mountHero: typeof import('./hero-engine').mountHero;
+      try {
+        ({ mountHero } = await import('./hero-engine'));
+      } catch {
+        return; // The 3D chunk didn't load (offline, blocked): the illustration stays.
+      }
       if (disposed || !canvas.current) return;
       engine = mountHero(canvas.current, {
         settings: quality.settings,
