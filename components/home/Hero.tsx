@@ -27,6 +27,7 @@ export function Hero({
 }) {
   return (
     <section
+      id="survey"
       aria-labelledby="hero-title"
       className="relative isolate overflow-hidden bg-steel text-lime"
       data-stage="0"
@@ -38,7 +39,7 @@ export function Hero({
           <h1 id="hero-title" className="mt-5">
             {content.h1}
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-mist">{content.lead}</p>
+          <p className="mt-6 max-w-lg text-lg text-mist">{content.lead}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button href={quoteHref} tone="dark">
               {content.ctaPrimary}
@@ -47,7 +48,7 @@ export function Hero({
               {content.ctaSecondary}
             </Button>
           </div>
-          <ul className="mt-10 flex flex-wrap gap-x-3 gap-y-2 mono-label text-mist">
+          <ul className="mt-8 flex flex-wrap gap-x-3 gap-y-2 mono-label text-mist">
             {content.trust.map((item, i) => (
               <li key={item} className="flex items-center gap-3">
                 {i > 0 && <span aria-hidden="true">·</span>}

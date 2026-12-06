@@ -235,6 +235,10 @@
     margin-top: 1em;
   }
 
+  .prose > :first-child {
+    margin-top: 0;
+  }
+
   .prose h2 {
     margin-top: 2.25em;
     font-size: var(--text-h3);
@@ -769,5 +773,60 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Cards and accordions (§6.6, §7.10)
+   ────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  /* Cards lift 4 px on hover; the isometric offset shadow grows with them. */
+  .card-lift {
+    transition:
+      transform 150ms ease-out,
+      box-shadow 150ms ease-out;
+  }
+
+  .card-lift:hover,
+  .card-lift:focus-within {
+    transform: translate(-2px, -4px);
+    box-shadow: 10px 10px 0 0 color-mix(in srgb, var(--c-steel-2) 14%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-lift,
+    .card-lift:hover,
+    .card-lift:focus-within {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  .faq-item > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item > summary:focus-visible {
+    outline-offset: 4px;
+  }
+}
+
+@layer components {
+  /* Form results after a no-JavaScript submission (/api/lead redirects to #lead-sent or #lead-failed). */
+  .target-note {
+    display: none;
+  }
+
+  .target-note:target {
+    display: block;
+  }
+}
+
+@layer components {
+  /* Keep content clear of the Build Meter, which is fixed to the right edge on desktop (§7.3). */
+  @media (min-width: 64rem) {
+    body:has(.build-meter) main .container-site {
+      padding-right: 88px;
+    }
   }
 }

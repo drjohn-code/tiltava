@@ -31,13 +31,20 @@ export const ORGANIZATION = {
 
 export interface Office {
   id: 'vancouver' | 'toronto' | 'vilnius';
-  /** [CONFIRM: office name, address, phone, email, hours, coordinates] An office appears in schema only once these are set. */
+  /**
+   * true while the address and phone below are placeholders. The site shows
+   * them (the client asked for placeholders on 2026-12-06), but structured
+   * data leaves the office out until real details replace them.
+   * [CONFIRM: office name, address, phone, email, hours, coordinates]
+   */
+  placeholder: boolean;
   name: string | null;
   streetAddress: string | null;
   addressLocality: string;
   addressRegion: string | null;
   postalCode: string | null;
   addressCountry: 'CA' | 'LT';
+  /** Display form, e.g. "+1 604 555 0100". */
   telephone: string | null;
   email: string | null;
   geo: { latitude: number; longitude: number } | null;
@@ -46,52 +53,72 @@ export interface Office {
   areaServed: string[];
 }
 
+/**
+ * Offices. PLACEHOLDERS: the addresses and phone numbers are stand-ins until
+ * the client supplies the real ones (docs/CONFIRM.md, item 2). The Canadian
+ * numbers use the 555-01xx range reserved for fiction, and the Lithuanian one
+ * is not a valid subscriber number, so none of them can ring a real person.
+ */
 export const OFFICES: readonly Office[] = [
   {
-    id: 'vancouver',
-    name: null,
-    streetAddress: null,
-    addressLocality: 'Vancouver',
-    addressRegion: 'BC',
-    postalCode: null,
-    addressCountry: 'CA',
-    telephone: null,
+    id: 'vilnius',
+    placeholder: true,
+    name: 'Tiltava Vilnius',
+    streetAddress: 'Gedimino pr. 20',
+    addressLocality: 'Vilnius',
+    addressRegion: null,
+    postalCode: 'LT-01103',
+    addressCountry: 'LT',
+    telephone: '+370 5 000 0000',
     email: null,
     geo: null,
-    openingHours: null,
+    openingHours: ['Mo-Fr 08:00-17:00'],
+    areaServed: ['Lithuania'],
+  },
+  {
+    id: 'vancouver',
+    placeholder: true,
+    name: 'Tiltava Vancouver',
+    streetAddress: '1000 West Pender Street, Suite 300',
+    addressLocality: 'Vancouver',
+    addressRegion: 'BC',
+    postalCode: 'V6E 0A1',
+    addressCountry: 'CA',
+    telephone: '+1 604 555 0100',
+    email: null,
+    geo: null,
+    openingHours: ['Mo-Fr 08:00-17:00'],
     areaServed: ['Greater Vancouver'],
   },
   {
     id: 'toronto',
-    name: null,
-    streetAddress: null,
+    placeholder: true,
+    name: 'Tiltava Toronto',
+    streetAddress: '200 Adelaide Street West, Suite 400',
     addressLocality: 'Toronto',
     addressRegion: 'ON',
-    postalCode: null,
+    postalCode: 'M5H 0A1',
     addressCountry: 'CA',
-    telephone: null,
+    telephone: '+1 416 555 0100',
     email: null,
     geo: null,
-    openingHours: null,
+    openingHours: ['Mo-Fr 08:00-17:00'],
     areaServed: ['Greater Toronto Area'],
-  },
-  {
-    id: 'vilnius',
-    name: null,
-    streetAddress: null,
-    addressLocality: 'Vilnius',
-    addressRegion: null,
-    postalCode: null,
-    addressCountry: 'LT',
-    telephone: null,
-    email: null,
-    geo: null,
-    openingHours: null,
-    areaServed: ['Lithuania'],
   },
 ];
 
-/** An office is publishable once its address and phone are confirmed. */
+export function findOffice(id: Office['id']): Office {
+  const office = OFFICES.find((o) => o.id === id);
+  if (!office) throw new Error(`Unknown office ${id}`);
+  return office;
+}
+
+/** `tel:` link for a display number: "+1 604 555 0100" → "tel:+16045550100". */
+export function telHref(telephone: string): string {
+  return `tel:${telephone.replace(/[^\d+]/g, '')}`;
+}
+
+/** An office is publishable once its address and phone are real (not placeholders). */
 export function isOfficeConfirmed(o: Office): boolean {
-  return Boolean(o.name && o.streetAddress && o.postalCode && o.telephone);
+  return Boolean(!o.placeholder && o.name && o.streetAddress && o.postalCode && o.telephone);
 }

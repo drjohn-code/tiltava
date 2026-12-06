@@ -18,7 +18,8 @@
     "faq": "FAQ",
     "privacy": "Privacy policy",
     "cookies": "Cookie policy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "locations": "Locations"
   },
   "cta": {
     "quote": "Get a quote",
@@ -59,7 +60,8 @@
     "cookieSettings": "Cookie settings",
     "siteHeading": "Site",
     "legalHeading": "Legal",
-    "markets": "Greater Vancouver and Greater Toronto, Canada · Lithuania"
+    "markets": "Greater Vancouver and Greater Toronto, Canada · Lithuania",
+    "officesHeading": "Offices"
   },
   "consent": {
     "title": "Cookies",
@@ -93,5 +95,116 @@
     "homeLink": "Tiltava home",
     "menuOpen": "Menu",
     "menuClose": "Close menu"
+  },
+  "categories": {
+    "heading": "Service categories",
+    "new-build": {
+      "name": "New construction",
+      "intro": "Houses, laneway homes, multiplexes and foundations, built from the ground up to current energy codes."
+    },
+    "renovation": {
+      "name": "Renovation of older buildings",
+      "intro": "We survey, diagnose and rebuild structure, moisture protection, insulation and systems, keeping the character worth keeping."
+    },
+    "home": {
+      "name": "Home & apartment renovation",
+      "intro": "Kitchens, bathrooms, additions, interiors and full apartment renovations, managed as one project."
+    },
+    "envelope": {
+      "name": "Roofs, façades & energy",
+      "intro": "Roofing, façade insulation, windows and energy retrofits that cut heat loss and running costs."
+    },
+    "commercial": {
+      "name": "Commercial & industrial",
+      "intro": "General contracting, design-build, fit-outs, warehouses and multi-family buildings for owners and developers."
+    },
+    "count": "{count, plural, one {# service} other {# services}}",
+    "open": "See all {name} services"
+  },
+  "method": {
+    "h2": "How we build: six stages, one model",
+    "getLabel": "What you get"
+  },
+  "offices": {
+    "heading": "Our offices",
+    "address": "Address",
+    "phone": "Phone",
+    "hours": "Hours",
+    "hoursValue": "Mon–Fri, 8:00–17:00",
+    "call": "Call the {city} office",
+    "region": "Region",
+    "viewRegion": "Services in {region}",
+    "vancouver": {
+      "city": "Vancouver",
+      "region": "Greater Vancouver",
+      "country": "Canada"
+    },
+    "toronto": {
+      "city": "Toronto",
+      "region": "Greater Toronto",
+      "country": "Canada"
+    },
+    "vilnius": {
+      "city": "Vilnius",
+      "region": "Lithuania",
+      "country": "Lithuania"
+    }
+  },
+  "common": {
+    "included": "What's included",
+    "howWeDeliver": "How we deliver it",
+    "howWeDeliverIntro": "Every project runs through the same six stages, from the first measurement to handover.",
+    "methodLink": "More about our method and technology",
+    "faq": "Questions and answers",
+    "related": "Related services",
+    "markets": "Available in",
+    "CA": "Canada",
+    "LT": "Lithuania",
+    "servicesHere": "Services in this region",
+    "office": "Our office",
+    "learnMore": "Learn more",
+    "onThisPage": "On this page",
+    "category": "Category",
+    "overview": "Overview"
+  },
+  "handover": {
+    "h2": "Your project, from 0 to 100.",
+    "body": "Tell us what you want to build or renovate. We'll come back with the next steps, an honest cost range and a plan.",
+    "button": "Get a quote"
+  },
+  "projectTypes": {
+    "new-build": "New build",
+    "old-building": "Renovation of an older building",
+    "home-renovation": "Home/apartment renovation",
+    "addition": "Addition or new storey",
+    "roof-facade": "Roof & façade",
+    "energy": "Energy upgrade",
+    "commercial": "Commercial fit-out",
+    "industrial": "Industrial building",
+    "other": "Other"
+  },
+  "form": {
+    "heading": "Tell us about your project",
+    "type": "Project type",
+    "country": "Country",
+    "city": "City",
+    "name": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "phoneHint": "Optional",
+    "message": "Short description",
+    "messageHint": "What do you want to build or renovate? Size, timing and budget help if you know them.",
+    "consentBefore": "I agree that Tiltava may use these details to reply to my request, as described in the",
+    "privacyLink": "privacy policy",
+    "submit": "Send request",
+    "sending": "Sending…",
+    "select": "Choose…",
+    "required": "required",
+    "errRequired": "Please fill in this field.",
+    "errEmail": "Please enter a valid email address.",
+    "errConsent": "Please confirm that you agree.",
+    "errSummary": "Please check the highlighted fields.",
+    "success": "Thank you, we've received your request. A project manager will contact you.",
+    "failed": "We couldn't send your request online just now. Please call the office nearest to you."
   }
 }
