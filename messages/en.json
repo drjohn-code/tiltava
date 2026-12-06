@@ -209,10 +209,11 @@
   },
   "hero3d": {
     "scan": "Laser scan · {points} points",
-    "base": "Podium & colonnade",
-    "floors": "Glass & chrome · floor {floor} of 7",
-    "done": "Dome lit · ready for handover",
-    "hint": "Scroll to raise the floors"
+    "base": "Terrace & wings",
+    "columns": "Colonnades & portico",
+    "dome": "Drum & dome",
+    "done": "Lantern set · ready for handover",
+    "hint": "Scroll to assemble the building"
   },
   "art": {
     "water": "Water",

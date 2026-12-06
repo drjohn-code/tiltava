@@ -864,54 +864,30 @@
 
   .hero-3d__hud {
     position: absolute;
-    left: 4%;
-    bottom: 2%;
-    display: grid;
-    gap: 0.35rem;
+    left: 50%;
+    bottom: 1%;
+    transform: translateX(-50%);
+    text-align: center;
     font-size: 0.75rem;
     color: var(--c-mist);
+    white-space: nowrap;
   }
 
-  .hero-3d__hud ol {
-    display: grid;
-    gap: 0.35rem;
+  .hero-3d__caption {
+    display: inline-flex;
+    gap: 0.6rem;
+    color: var(--c-lime);
+    animation: art-fade-in 500ms ease-out both;
+  }
+
+  .hero-3d__num {
+    color: #8fd3ff;
   }
 
   .hero-3d__hint {
-    margin-top: 0.6rem;
+    margin-top: 0.4rem;
     color: var(--c-line);
     animation: art-fade-in 600ms ease-out both;
-  }
-
-  .hero-3d__hud li {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    opacity: 0.45;
-    transition:
-      opacity 300ms,
-      color 300ms;
-  }
-
-  .hero-3d__hud li[data-state='active'] {
-    opacity: 1;
-    color: var(--c-lime);
-  }
-
-  .hero-3d__hud li[data-state='done'] {
-    opacity: 0.8;
-  }
-
-  .hero-3d__dot {
-    width: 6px;
-    height: 6px;
-    border: 1px solid #8fd3ff;
-  }
-
-  .hero-3d__hud li[data-state='active'] .hero-3d__dot,
-  .hero-3d__hud li[data-state='done'] .hero-3d__dot {
-    background: #8fd3ff;
-    box-shadow: 0 0 8px #8fd3ff;
   }
 }
 
@@ -1043,7 +1019,7 @@
 
   .ma-tag-text {
     font-family: var(--font-mono);
-    font-size: 9px;
+    font-size: 6px;
     font-weight: 600;
     letter-spacing: 0.08em;
   }

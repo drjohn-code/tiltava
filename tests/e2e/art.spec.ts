@@ -31,11 +31,11 @@ test('the method drawing follows the scroll through all six stages', async ({ pa
   const art = page.locator('#how-we-build .method-art');
   await art.scrollIntoViewIfNeeded();
   const seen = new Set<string>();
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 80; i++) {
     seen.add((await art.getAttribute('data-step')) ?? '');
     if (seen.has('5')) break;
-    await page.mouse.wheel(0, 250);
-    await page.waitForTimeout(120);
+    await page.mouse.wheel(0, 80);
+    await page.waitForTimeout(80);
   }
   expect(seen.has('5')).toBe(true);
   expect(seen.size).toBeGreaterThan(2);

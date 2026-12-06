@@ -1,4 +1,4 @@
-import { TowerDrawing } from '@/components/art/MethodArt';
+import { BuildingDrawing } from '@/components/art/MethodArt';
 import { HeroScene, type HeroSceneLabels } from '@/components/three/HeroScene';
 import { Button } from '@/components/ui/Button';
 import { Confirmable } from '@/components/ui/Confirmable';
@@ -67,7 +67,7 @@ export function Hero({
         </div>
         <div className="hero-visual relative mx-auto w-full max-w-md lg:col-span-6 lg:max-w-none xl:col-span-7">
           <div className="hero-fallback method-art hero-tower" data-step="5">
-            <TowerDrawing tag="" uid="ta-hero" />
+            <BuildingDrawing tag="" uid="ta-hero" />
           </div>
           <HeroScene labels={sceneLabels} />
         </div>

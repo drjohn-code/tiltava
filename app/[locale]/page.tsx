@@ -88,7 +88,8 @@ export default async function HomePage({ params }: Props) {
         sceneLabels={{
           scan: t.raw('hero3d.scan') as string,
           base: t('hero3d.base'),
-          floors: t.raw('hero3d.floors') as string,
+          columns: t('hero3d.columns'),
+          dome: t('hero3d.dome'),
           done: t('hero3d.done'),
           hint: t('hero3d.hint'),
         }}

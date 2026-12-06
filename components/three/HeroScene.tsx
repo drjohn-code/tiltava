@@ -7,7 +7,8 @@ import { detectQuality } from './quality';
 export interface HeroSceneLabels {
   scan: string;
   base: string;
-  floors: string;
+  columns: string;
+  dome: string;
   done: string;
   hint: string;
 }
@@ -16,10 +17,10 @@ export interface HeroSceneLabels {
 const SOFTWARE_GPU = /swiftshader|llvmpipe|software|basic render/i;
 /** The building is complete at this share of the hero's sticky scroll range. */
 const COMPLETE_AT = 0.85;
-const PHASES: HeroPhase[] = ['scan', 'base', 'floors', 'done'];
+const PHASES: HeroPhase[] = ['scan', 'base', 'columns', 'dome', 'done'];
 
 /**
- * Mounts the hero's 3D building over the static illustration (§7.4, §7.11).
+ * Mounts the hero's 3D capitol over the static drawing (§7.4, §7.11).
  *
  * Nothing 3D loads with the page: after the `load` event, when the browser is
  * idle, the quality tier is detected; only `high` and `medium` tiers fetch
@@ -31,7 +32,7 @@ const PHASES: HeroPhase[] = ['scan', 'base', 'floors', 'done'];
 export function HeroScene({ labels }: { labels: HeroSceneLabels }) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [hud, setHud] = useState<{ phase: HeroPhase; points: number; floor: number } | null>(null);
+  const [hud, setHud] = useState<{ phase: HeroPhase; points: number } | null>(null);
 
   useEffect(() => {
     const html = document.documentElement.classList;
@@ -106,23 +107,17 @@ export function HeroScene({ labels }: { labels: HeroSceneLabels }) {
   const active = hud ? PHASES.indexOf(hud.phase) : -1;
   const lang = typeof document === 'undefined' ? undefined : document.documentElement.lang;
   const text = (phase: HeroPhase) =>
-    labels[phase]
-      .replace('{points}', (hud?.points ?? 0).toLocaleString(lang || undefined))
-      .replace('{floor}', String(Math.max(1, hud?.floor ?? 1)));
+    labels[phase].replace('{points}', (hud?.points ?? 0).toLocaleString(lang || undefined));
 
   return (
     <div ref={wrap} className="hero-3d" aria-hidden="true">
       <canvas ref={canvas} className="hero-3d__canvas" />
       {hud && (
         <div className="hero-3d__hud mono-label">
-          <ol>
-            {PHASES.map((phase, i) => (
-              <li key={phase} data-state={i < active ? 'done' : i === active ? 'active' : 'todo'}>
-                <span className="hero-3d__dot" />
-                {text(phase)}
-              </li>
-            ))}
-          </ol>
+          <p key={hud.phase} className="hero-3d__caption">
+            <span className="hero-3d__num">{String(active + 1).padStart(2, '0')}</span>
+            {text(hud.phase)}
+          </p>
           {hud.phase === 'base' && <p className="hero-3d__hint">{labels.hint} ↓</p>}
         </div>
       )}

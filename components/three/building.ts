@@ -1,22 +1,24 @@
 /**
- * The Tiltava building, shared by the hero and "How we build": classical
- * forms in modern materials. A stepped podium (stylobate) carries a chrome
- * colonnade around an arched glass ground floor, an entablature and cornice,
- * seven glass floors with chrome fins (setting back after the fourth), and a
- * glass dome with chrome ribs and a lit lantern, after the Roman Pantheon.
+ * The Tiltava building, shared by the hero and "How we build": a
+ * traditional capitol, in polished metal and glass. A terrace with front
+ * steps carries two colonnaded wings and a central block with a portico
+ * and pediment; above it rises a drum ringed by columns, a great ribbed
+ * glass dome and a lantern.
  *
- * Every part is built once; scenes drive it through `apply(state)`.
+ * `apply(state)` assembles it: at `assembly` 0 every part waits away from
+ * its place; as `assembly` runs to 1 the parts arrive in construction order.
+ * Wings slide in, columns rise, the pediment folds up, the drum's columns
+ * converge, and the dome's segments fold closed like petals.
  */
 import {
   AdditiveBlending,
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
-  CircleGeometry,
   Color,
-  ConeGeometry,
   CylinderGeometry,
   DoubleSide,
+  ExtrudeGeometry,
   Group,
   InstancedMesh,
   LineBasicMaterial,
@@ -26,109 +28,95 @@ import {
   MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
+  Object3D,
+  PlaneGeometry,
+  Quaternion,
+  ShaderMaterial,
   Shape,
-  ShapeGeometry,
   SphereGeometry,
   TorusGeometry,
   Vector3,
   type Material,
 } from 'three';
 
-// ── Dimensions (1 unit ≈ 3 m) ───────────────────────────────────────────
-export const W = 6;
-export const D = 4;
-const STEP = 0.15;
-const STEPS = 3;
-export const PODIUM = STEP * STEPS;
-const COL_BASE = 0.12;
-const COL_SHAFT = 2.4;
-const COL_CAP = 0.14;
-const COL_TOP = PODIUM + COL_BASE + COL_SHAFT + COL_CAP;
-const ENTAB = 0.28;
-const CORNICE = 0.1;
-export const BASE_TOP = COL_TOP + ENTAB + CORNICE;
-export const FLOOR_H = 0.9;
-export const FLOORS = 7;
-const SETBACK_FROM = 4;
-export const TOWER_TOP = BASE_TOP + FLOORS * FLOOR_H;
-const DOME_R = 1.15;
-const DRUM_H = 0.45;
-export const HEIGHT = TOWER_TOP + DRUM_H + DOME_R + 0.4;
+// ── Dimensions (1 unit ≈ 4 m) ───────────────────────────────────────────
+const TERRACE_W = 17;
+const TERRACE_D = 7;
+const TERRACE_H = 0.5;
+const WING_X0 = 2.6;
+const WING_X1 = 7.6;
+const WING_D = 4;
+const WING_H = 2.2;
+const CORE_W = 5.2;
+const CORE_D = 5;
+const CORE_H = 3;
+const PORTICO_Z0 = CORE_D / 2;
+const PORTICO_Z1 = 4.1;
+const COL_H_WING = WING_H;
+const COL_H_PORTICO = 2.8;
+const ENTAB_H = 0.3;
+const PED_H = 1.0;
+const DRUM_Y = TERRACE_H + CORE_H + ENTAB_H;
+const DRUM_BASE_H = 0.45;
+const DRUM_R = 2.05;
+const DRUM_COLS = 24;
+const DRUM_COL_H = 1.7;
+const DRUM_TOP = DRUM_Y + DRUM_BASE_H + DRUM_COL_H;
+const ATTIC_H = 0.55;
+const DOME_Y = DRUM_TOP + 0.25 + ATTIC_H;
+const DOME_R = 1.8;
+const DOME_STRETCH = 1.3;
+const GORES = 16;
+export const HEIGHT = DOME_Y + DOME_R * DOME_STRETCH + 1.3;
+export const WIDTH = TERRACE_W;
 
-function floorSize(i: number): [number, number] {
-  return i < SETBACK_FROM ? [W - 0.4, D - 0.4] : [W - 1.6, D - 1.2];
-}
-
-// ── Palette: glass, chrome, cool light ──────────────────────────────────
 export const COLORS = {
-  chrome: '#C9D3DF',
-  darkMetal: '#2A3646',
+  chrome: '#D5DEE8',
+  satin: '#8E9CAF',
+  dark: '#26313F',
   glass: '#4F8FC4',
   light: '#A8D6FF',
   wire: '#8FD3FF',
-  cloud: '#BFE3FF',
   ghost: '#5FB8FF',
   marker: '#E9A23B',
 };
 
 export interface BuildState {
-  /** 0–1 each. */
-  podium: number;
-  columns: number;
-  core: number;
-  entab: number;
-  /** 0–FLOORS, continuous: floor i grows while floors is between i and i + 1. */
-  floors: number;
-  dome: number;
-  /** 0–FLOORS + 1: ground floor first, then each floor, lantern last. */
-  lights: number;
-  uplights: number;
-  /** Point cloud: opacity, and the x of the scan plane that reveals it. */
+  /** 0–1: the parts arrive in construction order. */
+  assembly: number;
+  look: 'real' | 'ghost' | 'heat';
+  /** Point cloud opacity, and the x of the scan plane that reveals it. */
   cloud: number;
   scanX: number;
-  /** Wireframe drawn fraction, 0–1, and its opacity. */
+  /** Wireframe drawn fraction and opacity. */
   wire: number;
   wireOpacity: number;
   scaffold: number;
-  /** Clash markers, 0–1. */
   markers: number;
-  look: 'real' | 'ghost' | 'heat';
+  /** The lantern and the drum's inner glass, 0–1. */
+  glow: number;
 }
 
 export const EMPTY: BuildState = {
-  podium: 0,
-  columns: 0,
-  core: 0,
-  entab: 0,
-  floors: 0,
-  dome: 0,
-  lights: 0,
-  uplights: 0,
+  assembly: 0,
+  look: 'real',
   cloud: 0,
   scanX: -99,
   wire: 0,
   wireOpacity: 0,
   scaffold: 0,
   markers: 0,
-  look: 'real',
-};
-
-export const COMPLETE: BuildState = {
-  ...EMPTY,
-  podium: 1,
-  columns: 1,
-  core: 1,
-  entab: 1,
-  floors: FLOORS,
-  dome: 1,
-  lights: FLOORS + 1,
-  uplights: 1,
+  glow: 0,
 };
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const span = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));
 export const easeOut = (t: number) => 1 - (1 - clamp01(t)) ** 3;
+const easeInOut = (t: number) => {
+  const x = clamp01(t);
+  return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+};
 
-/** Small deterministic PRNG: the point cloud is the same on every visit. */
 function rng(seed: number) {
   let a = seed;
   return () => {
@@ -139,22 +127,28 @@ function rng(seed: number) {
   };
 }
 
-/** Column positions around the colonnade (peristyle). */
-function columnPositions(): [number, number][] {
-  const out: [number, number][] = [];
-  const hx = W / 2 + 0.25;
-  const hz = D / 2 + 0.25;
-  const nx = 7;
-  const nz = 5;
-  for (let i = 0; i < nx; i++) {
-    const x = -hx + (2 * hx * i) / (nx - 1);
-    out.push([x, hz], [x, -hz]);
-  }
-  for (let j = 1; j < nz - 1; j++) {
-    const z = -hz + (2 * hz * j) / (nz - 1);
-    out.push([hx, z], [-hx, z]);
-  }
-  return out;
+/** A part that flies in from an offset (position, spin) to its place. */
+interface Flight {
+  obj: Object3D;
+  home: Vector3;
+  from: Vector3;
+  spin: number;
+  t0: number;
+  t1: number;
+  /** Grows up from the ground instead of only moving. */
+  grow?: boolean;
+}
+
+interface Column {
+  x: number;
+  z: number;
+  y: number;
+  h: number;
+  r: number;
+  t0: number;
+  t1: number;
+  /** null: rises in place (wings, portico). Otherwise converges from here (drum). */
+  from: Vector3 | null;
 }
 
 export function createBuilding(opts: { pointCount: number; detail: number }) {
@@ -162,30 +156,41 @@ export function createBuilding(opts: { pointCount: number; detail: number }) {
   const disposables: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
   const m = new Matrix4();
+  const q = new Quaternion();
+  const v = new Vector3();
+  const sv3 = new Vector3();
 
-  // Materials
+  // ── Materials: polished and satin metal, dark metal, tinted glass ────
   const chrome = keep(
     new MeshStandardMaterial({
       color: COLORS.chrome,
       metalness: 1,
-      roughness: 0.12,
+      roughness: 0.14,
       envMapIntensity: 1.7,
     }),
   );
-  const darkMetal = keep(
-    new MeshStandardMaterial({ color: COLORS.darkMetal, metalness: 0.85, roughness: 0.3 }),
+  const satin = keep(
+    new MeshStandardMaterial({
+      color: COLORS.satin,
+      metalness: 1,
+      roughness: 0.34,
+      envMapIntensity: 1.3,
+    }),
+  );
+  const dark = keep(
+    new MeshStandardMaterial({ color: COLORS.dark, metalness: 0.8, roughness: 0.35 }),
   );
   const glass = keep(
     new MeshPhysicalMaterial({
       color: COLORS.glass,
-      metalness: 0.15,
-      roughness: 0.04,
+      metalness: 0.2,
+      roughness: 0.05,
       transparent: true,
-      opacity: 0.46,
+      opacity: 0.55,
       envMapIntensity: 2.2,
       clearcoat: 1,
-      depthWrite: false,
       side: DoubleSide,
+      depthWrite: false,
     }),
   );
   const ghost = keep(
@@ -195,67 +200,189 @@ export function createBuilding(opts: { pointCount: number; detail: number }) {
       opacity: 0.16,
       blending: AdditiveBlending,
       depthWrite: false,
+      side: DoubleSide,
     }),
   );
-  const heat = Array.from({ length: FLOORS + 1 }, (_, i) => {
-    // Thermal ramp: warmer at the bottom where the podium loses most heat.
-    const c = new Color('#FF7A3D').lerp(new Color('#3D8BFF'), i / FLOORS);
-    return keep(
-      new MeshBasicMaterial({ color: c, transparent: true, opacity: 0.45, depthWrite: false }),
-    );
-  });
-
-  const parts: { mesh: Mesh | InstancedMesh; real: Material; heatIndex?: number }[] = [];
-  const add = <T extends Mesh | InstancedMesh>(mesh: T, real: Material, heatIndex?: number) => {
-    parts.push({ mesh, real, heatIndex });
-    root.add(mesh);
-    return mesh;
-  };
-
-  // ── Plaza ───────────────────────────────────────────────────────────
-  const plaza = new Mesh(
-    keep(new CircleGeometry(6.2, 64)),
-    keep(new MeshStandardMaterial({ color: '#08101C', metalness: 0.35, roughness: 0.55 })),
+  const HEAT_STEPS = 6;
+  const heat = Array.from({ length: HEAT_STEPS }, (_, i) =>
+    keep(
+      new MeshBasicMaterial({
+        color: new Color('#FF7A3D').lerp(new Color('#3D8BFF'), i / (HEAT_STEPS - 1)),
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+        side: DoubleSide,
+      }),
+    ),
   );
-  plaza.rotation.x = -Math.PI / 2;
-  plaza.position.y = -0.005;
-  root.add(plaza);
+  const heatFor = (y: number) =>
+    heat[Math.min(HEAT_STEPS - 1, Math.floor((y / HEIGHT) * HEAT_STEPS))]!;
 
-  // ── Podium: three steps ─────────────────────────────────────────────
-  const steps = Array.from({ length: STEPS }, (_, i) => {
-    const grow = 1.6 - i * 0.4;
-    const mesh = add(
-      new Mesh(keep(new BoxGeometry(W + grow, STEP, D + grow)), darkMetal),
-      darkMetal,
-      0,
-    );
-    return { mesh, y: STEP * i + STEP / 2 };
+  const meshes: { mesh: Mesh | InstancedMesh; real: Material; heatY: number }[] = [];
+  const flights: Flight[] = [];
+  const unitBox = keep(new BoxGeometry(1, 1, 1));
+
+  /** A box part; its pivot sits at its base, so it can grow upwards. */
+  function boxPart(
+    size: [number, number, number],
+    at: [number, number, number],
+    mat: Material,
+    fly: Omit<Flight, 'obj' | 'home'>,
+  ) {
+    const pivot = new Group();
+    const mesh = new Mesh(unitBox, mat);
+    mesh.scale.set(...size);
+    mesh.position.y = size[1] / 2;
+    pivot.add(mesh);
+    pivot.position.set(...at);
+    root.add(pivot);
+    meshes.push({ mesh, real: mat, heatY: at[1] });
+    flights.push({ obj: pivot, home: new Vector3(...at), ...fly });
+  }
+
+  // ── Terrace and front steps ───────────────────────────────────────────
+  boxPart([TERRACE_W, TERRACE_H, TERRACE_D], [0, 0, 0], dark, {
+    from: new Vector3(0, -1.5, 0),
+    spin: 0,
+    t0: 0,
+    t1: 0.08,
+    grow: true,
   });
+  for (let i = 0; i < 3; i++) {
+    boxPart(
+      [5.4 - i * 0.4, TERRACE_H / 3, 0.45],
+      [0, (i * TERRACE_H) / 3, TERRACE_D / 2 + 0.9 - i * 0.45],
+      dark,
+      { from: new Vector3(0, 0, 3), spin: 0, t0: 0.04 + i * 0.015, t1: 0.12 + i * 0.015 },
+    );
+  }
 
-  // ── Colonnade: base, shaft, capital (instanced) ─────────────────────
-  const cols = columnPositions();
-  const shaftGeo = keep(new CylinderGeometry(0.13, 0.15, 1, 20 * opts.detail));
-  const blockGeo = keep(new BoxGeometry(1, 1, 1));
-  const shafts = add(new InstancedMesh(shaftGeo, chrome, cols.length), chrome, 0);
-  const bases = add(new InstancedMesh(blockGeo, chrome, cols.length), chrome, 0);
-  const caps = add(new InstancedMesh(blockGeo, chrome, cols.length), chrome, 0);
+  // ── Wings: they slide in from the sides ───────────────────────────────
+  for (const side of [-1, 1]) {
+    const cx = side * ((WING_X0 + WING_X1) / 2);
+    const w = WING_X1 - WING_X0;
+    boxPart([w, WING_H, WING_D], [cx, TERRACE_H, -0.3], satin, {
+      from: new Vector3(side * 10, 1.5, -1),
+      spin: side * 0.5,
+      t0: 0.03,
+      t1: 0.2,
+    });
+    boxPart([w + 0.5, ENTAB_H, WING_D + 0.9], [cx, TERRACE_H + WING_H, 0.05], chrome, {
+      from: new Vector3(0, 3.5, 0),
+      spin: 0,
+      t0: 0.3,
+      t1: 0.42,
+    });
+    boxPart([w + 0.2, 0.25, WING_D + 0.6], [cx, TERRACE_H + WING_H + ENTAB_H, 0.05], satin, {
+      from: new Vector3(0, 4, 0),
+      spin: 0,
+      t0: 0.34,
+      t1: 0.45,
+    });
+  }
 
-  // ── Ground floor: glass core with arched openings ───────────────────
-  const coreW = W - 0.5;
-  const coreD = D - 0.5;
-  const coreH = COL_TOP - PODIUM;
-  const core = add(new Mesh(keep(new BoxGeometry(coreW, coreH, coreD)), glass), glass, 0);
-  const arches = new Group();
-  const archR = 0.34;
-  const archTorus = keep(new TorusGeometry(archR, 0.035, 8, 24, Math.PI));
-  const archShape = new Shape();
-  archShape.moveTo(-archR, 0);
-  archShape.lineTo(-archR, -1.5);
-  archShape.lineTo(archR, -1.5);
-  archShape.lineTo(archR, 0);
-  archShape.absarc(0, 0, archR, 0, Math.PI, false);
-  const archGlass = keep(new ShapeGeometry(archShape, 12));
-  const lightMat = keep(
+  // ── Central block and portico ─────────────────────────────────────────
+  boxPart([CORE_W, CORE_H, CORE_D], [0, TERRACE_H, 0], satin, {
+    from: new Vector3(0, 8, 0),
+    spin: 0.6,
+    t0: 0.1,
+    t1: 0.26,
+  });
+  boxPart([CORE_W + 0.5, ENTAB_H, CORE_D + 0.5], [0, TERRACE_H + CORE_H, 0], chrome, {
+    from: new Vector3(0, 4, 0),
+    spin: 0,
+    t0: 0.3,
+    t1: 0.44,
+  });
+  boxPart(
+    [CORE_W - 0.2, ENTAB_H, PORTICO_Z1 - PORTICO_Z0 + 0.3],
+    [0, TERRACE_H + COL_H_PORTICO, (PORTICO_Z0 + PORTICO_Z1) / 2],
+    chrome,
+    { from: new Vector3(0, 0, 4), spin: 0, t0: 0.36, t1: 0.46 },
+  );
+
+  // Pediment: a triangular prism that folds up from lying flat.
+  const pedShape = new Shape();
+  pedShape.moveTo(-(CORE_W - 0.1) / 2, 0);
+  pedShape.lineTo((CORE_W - 0.1) / 2, 0);
+  pedShape.lineTo(0, PED_H);
+  pedShape.closePath();
+  const pedDepth = PORTICO_Z1 - PORTICO_Z0 + 0.3;
+  const pedGeo = keep(new ExtrudeGeometry(pedShape, { depth: pedDepth, bevelEnabled: false }));
+  const pedPivot = new Group();
+  const pedMesh = new Mesh(pedGeo, chrome);
+  pedMesh.position.z = -pedDepth;
+  pedPivot.add(pedMesh);
+  pedPivot.position.set(0, TERRACE_H + COL_H_PORTICO + ENTAB_H, PORTICO_Z1 + 0.15);
+  root.add(pedPivot);
+  meshes.push({ mesh: pedMesh, real: chrome, heatY: TERRACE_H + COL_H_PORTICO });
+  const pedFold = { t0: 0.42, t1: 0.54 };
+
+  // ── Columns: wings and portico rise in place, the drum's converge ─────
+  const columns: Column[] = [];
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 6; i++) {
+      columns.push({
+        x: side * (WING_X0 + 0.35 + i * ((WING_X1 - WING_X0 - 0.7) / 5)),
+        z: WING_D / 2 - 0.3 + 0.35,
+        y: TERRACE_H,
+        h: COL_H_WING,
+        r: 0.13,
+        t0: 0.18 + i * 0.012,
+        t1: 0.3 + i * 0.012,
+        from: null,
+      });
+    }
+  }
+  for (let i = 0; i < 8; i++) {
+    columns.push({
+      x: -(CORE_W - 0.6) / 2 + i * ((CORE_W - 0.6) / 7),
+      z: PORTICO_Z1 - 0.2,
+      y: TERRACE_H,
+      h: COL_H_PORTICO,
+      r: 0.15,
+      t0: 0.22 + i * 0.01,
+      t1: 0.34 + i * 0.01,
+      from: null,
+    });
+  }
+  for (let i = 0; i < DRUM_COLS; i++) {
+    const a = (i / DRUM_COLS) * Math.PI * 2;
+    columns.push({
+      x: Math.cos(a) * DRUM_R,
+      z: Math.sin(a) * DRUM_R,
+      y: DRUM_Y + DRUM_BASE_H,
+      h: DRUM_COL_H,
+      r: 0.09,
+      t0: 0.56 + (i % 6) * 0.012,
+      t1: 0.7 + (i % 6) * 0.012,
+      from: new Vector3(
+        Math.cos(a) * DRUM_R * 2.6,
+        DRUM_Y + DRUM_BASE_H + 2.5,
+        Math.sin(a) * DRUM_R * 2.6,
+      ),
+    });
+  }
+  const shaftGeo = keep(new CylinderGeometry(0.85, 1, 1, 14 * opts.detail));
+  shaftGeo.translate(0, 0.5, 0); // base at the origin, so it grows upwards
+  const shafts = new InstancedMesh(shaftGeo, chrome, columns.length);
+  const caps = new InstancedMesh(unitBox, chrome, columns.length * 2);
+  root.add(shafts, caps);
+  meshes.push({ mesh: shafts, real: chrome, heatY: 2 }, { mesh: caps, real: chrome, heatY: 2 });
+
+  // ── Drum, attic, dome, lantern ────────────────────────────────────────
+  const drum = new Group();
+  const drumBase = new Mesh(
+    keep(new CylinderGeometry(DRUM_R + 0.35, DRUM_R + 0.45, DRUM_BASE_H, 48 * opts.detail)),
+    satin,
+  );
+  drumBase.position.y = DRUM_BASE_H / 2;
+  const inner = new Mesh(
+    keep(new CylinderGeometry(DRUM_R - 0.35, DRUM_R - 0.35, DRUM_COL_H, 40 * opts.detail, 1, true)),
+    glass,
+  );
+  inner.position.y = DRUM_BASE_H + DRUM_COL_H / 2;
+  const innerGlowMat = keep(
     new MeshBasicMaterial({
       color: COLORS.light,
       transparent: true,
@@ -265,139 +392,171 @@ export function createBuilding(opts: { pointCount: number; detail: number }) {
       side: DoubleSide,
     }),
   );
-  const archLights: Mesh[] = [];
-  for (let i = 0; i < 6; i++) {
-    const x = -coreW / 2 + 0.47 + i * ((coreW - 0.94) / 5);
-    for (const side of [1, -1]) {
-      const z = (side * coreD) / 2 + side * 0.01;
-      const ring = new Mesh(archTorus, chrome);
-      ring.position.set(x, PODIUM + 1.9, z);
-      const pane = new Mesh(archGlass, lightMat.clone());
-      keep(pane.material as Material);
-      pane.position.set(x, PODIUM + 1.9, z + side * 0.005);
-      if (side < 0) pane.rotation.y = Math.PI;
-      arches.add(ring, pane);
-      archLights.push(pane);
-    }
-  }
-  root.add(arches);
+  const innerGlow = new Mesh(
+    keep(new CylinderGeometry(DRUM_R - 0.45, DRUM_R - 0.45, DRUM_COL_H * 0.8, 40, 1, true)),
+    innerGlowMat,
+  );
+  innerGlow.position.y = inner.position.y;
+  drum.add(drumBase, inner, innerGlow);
+  root.add(drum);
+  meshes.push(
+    { mesh: drumBase, real: satin, heatY: DRUM_Y },
+    { mesh: inner, real: glass, heatY: DRUM_Y + 1 },
+  );
+  flights.push({
+    obj: drum,
+    home: new Vector3(0, DRUM_Y, 0),
+    from: new Vector3(0, 7, 0),
+    spin: Math.PI,
+    t0: 0.5,
+    t1: 0.62,
+  });
 
-  // ── Entablature and cornice ─────────────────────────────────────────
-  const entab = add(new Mesh(keep(new BoxGeometry(W + 0.75, ENTAB, D + 0.75)), chrome), chrome, 0);
-  const cornice = add(
-    new Mesh(keep(new BoxGeometry(W + 1.0, CORNICE, D + 1.0)), chrome),
+  const attic = new Group();
+  const ring = new Mesh(
+    keep(new CylinderGeometry(DRUM_R + 0.25, DRUM_R + 0.25, 0.25, 48 * opts.detail)),
     chrome,
-    0,
   );
-
-  // ── Tower floors: glass, slab band, chrome fins, interior light ─────
-  const floors = Array.from({ length: FLOORS }, (_, i) => {
-    const [fw, fd] = floorSize(i);
-    const y = BASE_TOP + i * FLOOR_H;
-    const pane = add(new Mesh(keep(new BoxGeometry(fw, FLOOR_H - 0.08, fd)), glass), glass, i + 1);
-    const band = add(
-      new Mesh(keep(new BoxGeometry(fw + 0.18, 0.08, fd + 0.18)), chrome),
-      chrome,
-      i + 1,
-    );
-    // Interior light: a lit ceiling band inside the glass, not a solid box.
-    const glow = new Mesh(keep(new BoxGeometry(fw - 0.25, 0.14, fd - 0.25)), lightMat.clone());
-    keep(glow.material as Material);
-    root.add(glow);
-    // Fin positions around the perimeter.
-    const fins: [number, number, boolean][] = [];
-    const step = 0.46;
-    for (let x = -fw / 2; x <= fw / 2 + 1e-6; x += step)
-      fins.push([x, fd / 2 + 0.05, false], [x, -fd / 2 - 0.05, false]);
-    for (let z = -fd / 2 + step; z < fd / 2 - 1e-6; z += step)
-      fins.push([fw / 2 + 0.05, z, true], [-fw / 2 - 0.05, z, true]);
-    return { pane, band, glow, y, fins, size: [fw, fd] as [number, number] };
+  ring.position.y = 0.125;
+  const atticWall = new Mesh(
+    keep(new CylinderGeometry(DRUM_R - 0.05, DRUM_R + 0.05, ATTIC_H, 48 * opts.detail)),
+    satin,
+  );
+  atticWall.position.y = 0.25 + ATTIC_H / 2;
+  attic.add(ring, atticWall);
+  root.add(attic);
+  meshes.push(
+    { mesh: ring, real: chrome, heatY: DRUM_TOP },
+    { mesh: atticWall, real: satin, heatY: DRUM_TOP },
+  );
+  flights.push({
+    obj: attic,
+    home: new Vector3(0, DRUM_TOP, 0),
+    from: new Vector3(0, 5, 0),
+    spin: -Math.PI / 2,
+    t0: 0.66,
+    t1: 0.76,
   });
-  const finCount = floors.reduce((n, f) => n + f.fins.length, 0);
-  const fins = add(new InstancedMesh(blockGeo, chrome, finCount), chrome, 0);
 
-  // ── Crown: drum, glass dome, chrome ribs, lantern ───────────────────
-  const crown = new Group();
-  crown.position.y = TOWER_TOP;
-  const drum = new Mesh(
-    keep(new CylinderGeometry(DOME_R, DOME_R, DRUM_H, 32 * opts.detail, 1, true)),
-    glass,
-  );
-  drum.position.y = DRUM_H / 2;
-  parts.push({ mesh: drum, real: glass, heatIndex: FLOORS });
-  const drumRings = [0, DRUM_H].map((y) => {
-    const ring = new Mesh(keep(new TorusGeometry(DOME_R, 0.04, 8, 48)), chrome);
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = y;
-    return ring;
-  });
-  const dome = new Mesh(
-    keep(new SphereGeometry(DOME_R, 32 * opts.detail, 16, 0, Math.PI * 2, 0, Math.PI / 2)),
-    glass,
-  );
-  dome.position.y = DRUM_H;
-  parts.push({ mesh: dome, real: glass, heatIndex: FLOORS });
-  const ribGeo = keep(new TorusGeometry(DOME_R, 0.03, 6, 32, Math.PI));
-  const ribs = Array.from({ length: 6 }, (_, i) => {
+  // Dome gores: each hinges on the base ring and folds up into place.
+  const gores: { pivot: Group; axis: Vector3; t0: number; t1: number }[] = [];
+  const goreLen = (Math.PI * 2) / GORES;
+  const ribGeo = keep(new TorusGeometry(DOME_R, 0.035, 6, 24, Math.PI / 2));
+  for (let i = 0; i < GORES; i++) {
+    const phi = i * goreLen;
+    const mid = phi + goreLen / 2;
+    const geo = keep(new SphereGeometry(DOME_R, 4 * opts.detail, 14, phi, goreLen, 0, Math.PI / 2));
+    const hinge = new Vector3(-Math.cos(mid) * DOME_R, 0, Math.sin(mid) * DOME_R);
+    const pivot = new Group();
+    pivot.position.set(hinge.x, DOME_Y, hinge.z);
+    const centre = hinge.clone().multiplyScalar(-1);
+    const gore = new Mesh(geo, glass);
+    gore.position.copy(centre);
+    gore.scale.y = DOME_STRETCH;
+    // A chrome rib along the gore's leading meridian.
     const rib = new Mesh(ribGeo, chrome);
-    rib.position.y = DRUM_H;
-    rib.rotation.y = (i * Math.PI) / 6;
-    return rib;
-  });
-  const lantern = new Mesh(keep(new CylinderGeometry(0.16, 0.2, 0.34, 16)), lightMat.clone());
-  keep(lantern.material as Material);
-  lantern.position.y = DRUM_H + DOME_R + 0.17;
-  crown.add(drum, ...drumRings, dome, ...ribs, lantern);
-  root.add(crown);
+    rib.position.copy(centre);
+    rib.rotation.y = Math.PI + phi;
+    rib.scale.set(1, DOME_STRETCH, 1);
+    pivot.add(gore, rib);
+    root.add(pivot);
+    meshes.push(
+      { mesh: gore, real: glass, heatY: DOME_Y + 1 },
+      { mesh: rib, real: chrome, heatY: DOME_Y + 1 },
+    );
+    gores.push({
+      pivot,
+      axis: new Vector3(Math.sin(mid), 0, Math.cos(mid)),
+      t0: 0.72 + (i / GORES) * 0.12,
+      t1: 0.84 + (i / GORES) * 0.12,
+    });
+  }
 
-  // ── Uplights: soft cones of light up the front columns ──────────────
-  const coneGeo = keep(new ConeGeometry(0.42, 2.7, 24, 1, true));
-  const coneMat = keep(
+  const lantern = new Group();
+  const lanternBody = new Mesh(keep(new CylinderGeometry(0.32, 0.36, 0.55, 20)), chrome);
+  lanternBody.position.y = 0.28;
+  const lanternGlowMat = keep(
     new MeshBasicMaterial({
-      color: '#A9D8FF',
+      color: COLORS.light,
       transparent: true,
-      opacity: 0,
+      opacity: 0.2,
       blending: AdditiveBlending,
       depthWrite: false,
-      side: DoubleSide,
     }),
   );
-  const uplights = cols
-    .filter(([, z]) => z > 0)
-    .map(([x, z]) => {
-      const cone = new Mesh(coneGeo, coneMat);
-      cone.position.set(x, PODIUM + 1.35, z + 0.02);
-      cone.rotation.x = Math.PI; // wide end up
-      root.add(cone);
-      return cone;
-    });
+  const lanternGlow = new Mesh(keep(new SphereGeometry(0.5, 16, 12)), lanternGlowMat);
+  lanternGlow.position.y = 0.3;
+  const lanternCap = new Mesh(
+    keep(new SphereGeometry(0.36, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2)),
+    chrome,
+  );
+  lanternCap.position.y = 0.55;
+  const finial = new Mesh(keep(new CylinderGeometry(0.02, 0.06, 0.5, 8)), chrome);
+  finial.position.y = 1.05;
+  lantern.add(lanternBody, lanternGlow, lanternCap, finial);
+  const lanternY = DOME_Y + DOME_R * DOME_STRETCH - 0.05;
+  root.add(lantern);
+  meshes.push(
+    { mesh: lanternBody, real: chrome, heatY: HEIGHT },
+    { mesh: lanternCap, real: chrome, heatY: HEIGHT },
+  );
+  flights.push({
+    obj: lantern,
+    home: new Vector3(0, lanternY, 0),
+    from: new Vector3(0, 4.5, 0),
+    spin: Math.PI * 2,
+    t0: 0.9,
+    t1: 1,
+  });
 
-  // ── Point cloud of the whole building ───────────────────────────────
-  const rand = rng(23);
+  // ── Soft contact shadow: fades out, so there is no ground edge ────────
+  const shadowMat = keep(
+    new ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { uOpacity: { value: 0 } },
+      vertexShader:
+        'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader:
+        'uniform float uOpacity; varying vec2 vUv; void main(){ float d = length((vUv - 0.5) * 2.0); gl_FragColor = vec4(0.01, 0.03, 0.07, uOpacity * (1.0 - smoothstep(0.1, 1.0, d))); }',
+    }),
+  );
+  const shadow = new Mesh(keep(new PlaneGeometry(TERRACE_W * 1.5, TERRACE_D * 2.6)), shadowMat);
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = -0.01;
+  root.add(shadow);
+
+  // ── Point cloud of the finished building ──────────────────────────────
+  const rand = rng(31);
   const count = opts.pointCount;
   const positions = new Float32Array(count * 3);
   const seeds = new Float32Array(count);
   for (let i = 0; i < count; i++) {
     const r = rand();
     let p: [number, number, number];
-    if (r < 0.15) {
-      const [cx, cz] = cols[Math.floor(rand() * cols.length)]!;
-      p = [cx, PODIUM + rand() * (COL_TOP - PODIUM), cz];
-    } else if (r < 0.75) {
-      const f = floors[Math.floor(rand() * FLOORS)]!;
-      const [fw, fd] = f.size;
-      const y = f.y + rand() * FLOOR_H;
-      p = rand() < 0.5 ? [-fw / 2 + rand() * fw, y, fd / 2] : [fw / 2, y, -fd / 2 + rand() * fd];
-    } else if (r < 0.9) {
+    if (r < 0.32) {
       const a = rand() * Math.PI * 2;
       const e = rand() * (Math.PI / 2);
       p = [
         Math.cos(a) * Math.cos(e) * DOME_R,
-        TOWER_TOP + DRUM_H + Math.sin(e) * DOME_R,
+        DOME_Y + Math.sin(e) * DOME_R * DOME_STRETCH,
         Math.sin(a) * Math.cos(e) * DOME_R,
       ];
+    } else if (r < 0.48) {
+      const c = columns[Math.floor(rand() * columns.length)]!;
+      p = [c.x, c.y + rand() * c.h, c.z];
+    } else if (r < 0.62) {
+      const a = rand() * Math.PI * 2;
+      p = [Math.cos(a) * DRUM_R, DRUM_Y + rand() * (DOME_Y - DRUM_Y), Math.sin(a) * DRUM_R];
+    } else if (r < 0.86) {
+      const side = rand() < 0.5 ? -1 : 1;
+      p = [
+        side * (WING_X0 + rand() * (WING_X1 - WING_X0)),
+        TERRACE_H + rand() * WING_H,
+        WING_D / 2 - 0.3,
+      ];
     } else {
-      p = [(rand() * 2 - 1) * (W / 2 + 0.8), PODIUM, (rand() * 2 - 1) * (D / 2 + 0.8)];
+      p = [(rand() - 0.5) * CORE_W, TERRACE_H + rand() * (CORE_H + PED_H), CORE_D / 2];
     }
     positions.set(p, i * 3);
     seeds[i] = rand();
@@ -406,62 +565,93 @@ export function createBuilding(opts: { pointCount: number; detail: number }) {
   cloudGeo.setAttribute('position', new BufferAttribute(positions, 3));
   cloudGeo.setAttribute('aSeed', new BufferAttribute(seeds, 1));
 
-  // ── Wireframe of the whole building (drawn progressively) ───────────
-  const wireVerts: number[] = [];
-  const boxEdges = (cx: number, cy: number, cz: number, w: number, h: number, d: number) => {
+  // ── Wireframe of the finished building ────────────────────────────────
+  const wv: number[] = [];
+  const boxEdges = (cx: number, y0: number, cz: number, w: number, h: number, d: number) => {
     const xs = [cx - w / 2, cx + w / 2];
-    const ys = [cy - h / 2, cy + h / 2];
+    const ys = [y0, y0 + h];
     const zs = [cz - d / 2, cz + d / 2];
-    for (const y of ys) for (const z of zs) wireVerts.push(xs[0]!, y, z, xs[1]!, y, z);
-    for (const y of ys) for (const x of xs) wireVerts.push(x, y, zs[0]!, x, y, zs[1]!);
-    for (const x of xs) for (const z of zs) wireVerts.push(x, ys[0]!, z, x, ys[1]!, z);
+    for (const y of ys) for (const z of zs) wv.push(xs[0]!, y, z, xs[1]!, y, z);
+    for (const y of ys) for (const x of xs) wv.push(x, y, zs[0]!, x, y, zs[1]!);
+    for (const x of xs) for (const z of zs) wv.push(x, ys[0]!, z, x, ys[1]!, z);
   };
-  steps.forEach((s, i) => boxEdges(0, s.y, 0, W + 1.6 - i * 0.4, STEP, D + 1.6 - i * 0.4));
-  for (const [x, z] of cols) wireVerts.push(x, PODIUM, z, x, COL_TOP, z);
-  boxEdges(0, COL_TOP + ENTAB / 2, 0, W + 0.75, ENTAB, D + 0.75);
-  floors.forEach((f) => boxEdges(0, f.y + FLOOR_H / 2, 0, f.size[0], FLOOR_H, f.size[1]));
+  const circle = (r: number, y: number, n = 32) => {
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * Math.PI * 2;
+      const a1 = ((i + 1) / n) * Math.PI * 2;
+      wv.push(Math.cos(a0) * r, y, Math.sin(a0) * r, Math.cos(a1) * r, y, Math.sin(a1) * r);
+    }
+  };
+  boxEdges(0, 0, 0, TERRACE_W, TERRACE_H, TERRACE_D);
+  for (const side of [-1, 1])
+    boxEdges(
+      side * ((WING_X0 + WING_X1) / 2),
+      TERRACE_H,
+      -0.3,
+      WING_X1 - WING_X0,
+      WING_H + ENTAB_H,
+      WING_D,
+    );
+  boxEdges(0, TERRACE_H, 0, CORE_W, CORE_H + ENTAB_H, CORE_D);
+  for (const c of columns) wv.push(c.x, c.y, c.z, c.x, c.y + c.h, c.z);
+  const pz = PORTICO_Z1 + 0.15;
+  const py = TERRACE_H + COL_H_PORTICO + ENTAB_H;
+  wv.push(-CORE_W / 2, py, pz, 0, py + PED_H, pz, 0, py + PED_H, pz, CORE_W / 2, py, pz);
+  circle(DRUM_R + 0.4, DRUM_Y);
+  circle(DRUM_R, DRUM_Y + DRUM_BASE_H);
+  circle(DRUM_R + 0.25, DRUM_TOP);
+  circle(DRUM_R, DOME_Y);
   for (let k = 0; k < 12; k++) {
     const a = (k / 12) * Math.PI * 2;
     for (let s = 0; s < 8; s++) {
       const e0 = (s / 8) * (Math.PI / 2);
       const e1 = ((s + 1) / 8) * (Math.PI / 2);
-      const y0 = TOWER_TOP + DRUM_H + Math.sin(e0) * DOME_R;
-      const y1 = TOWER_TOP + DRUM_H + Math.sin(e1) * DOME_R;
-      wireVerts.push(
+      wv.push(
         Math.cos(a) * Math.cos(e0) * DOME_R,
-        y0,
+        DOME_Y + Math.sin(e0) * DOME_R * DOME_STRETCH,
         Math.sin(a) * Math.cos(e0) * DOME_R,
         Math.cos(a) * Math.cos(e1) * DOME_R,
-        y1,
+        DOME_Y + Math.sin(e1) * DOME_R * DOME_STRETCH,
         Math.sin(a) * Math.cos(e1) * DOME_R,
       );
     }
   }
   const wireGeo = keep(new BufferGeometry());
-  wireGeo.setAttribute('position', new BufferAttribute(new Float32Array(wireVerts), 3));
+  wireGeo.setAttribute('position', new BufferAttribute(new Float32Array(wv), 3));
   const wireMat = keep(
     new LineBasicMaterial({ color: COLORS.wire, transparent: true, opacity: 0 }),
   );
   const wire = new LineSegments(wireGeo, wireMat);
   root.add(wire);
-  const wireCount = wireVerts.length / 3;
+  const wireCount = wv.length / 3;
 
-  // ── Scaffold around the tower ───────────────────────────────────────
-  const scafVerts: number[] = [];
-  const sx = W / 2 + 0.55;
-  const sz = D / 2 + 0.55;
-  for (let x = -sx; x <= sx + 1e-6; x += 1) scafVerts.push(x, BASE_TOP, sz, x, TOWER_TOP + 0.5, sz);
-  for (let z = -sz; z <= sz + 1e-6; z += 1) scafVerts.push(sx, BASE_TOP, z, sx, TOWER_TOP + 0.5, z);
-  for (let i = 0; i <= FLOORS; i++) {
-    const y = BASE_TOP + i * FLOOR_H;
-    scafVerts.push(-sx, y, sz, sx, y, sz, sx, y, sz, sx, y, -sz);
+  // ── Scaffold around the drum and dome ─────────────────────────────────
+  const sc: number[] = [];
+  const SR = DRUM_R + 0.9;
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * Math.PI * 2;
+    sc.push(
+      Math.cos(a) * SR,
+      DRUM_Y,
+      Math.sin(a) * SR,
+      Math.cos(a) * SR,
+      HEIGHT - 0.6,
+      Math.sin(a) * SR,
+    );
+  }
+  for (let y = DRUM_Y; y <= HEIGHT - 0.6; y += 0.75) {
+    for (let i = 0; i < 20; i++) {
+      const a0 = (i / 20) * Math.PI * 2;
+      const a1 = ((i + 1) / 20) * Math.PI * 2;
+      sc.push(Math.cos(a0) * SR, y, Math.sin(a0) * SR, Math.cos(a1) * SR, y, Math.sin(a1) * SR);
+    }
   }
   const scafGeo = keep(new BufferGeometry());
-  scafGeo.setAttribute('position', new BufferAttribute(new Float32Array(scafVerts), 3));
+  scafGeo.setAttribute('position', new BufferAttribute(new Float32Array(sc), 3));
   const scafMat = keep(new LineBasicMaterial({ color: '#C9D2DE', transparent: true, opacity: 0 }));
   root.add(new LineSegments(scafGeo, scafMat));
 
-  // ── Clash markers ───────────────────────────────────────────────────
+  // ── Clash markers ─────────────────────────────────────────────────────
   const markerMat = keep(
     new MeshBasicMaterial({
       color: COLORS.marker,
@@ -470,11 +660,11 @@ export function createBuilding(opts: { pointCount: number; detail: number }) {
       depthWrite: false,
     }),
   );
-  const markerGeo = keep(new SphereGeometry(0.12, 16, 8));
+  const markerGeo = keep(new SphereGeometry(0.16, 16, 8));
   const markers = [
-    new Vector3(1.2, BASE_TOP + 1.4, D / 2 - 0.2),
-    new Vector3(W / 2 - 0.2, BASE_TOP + 4.2, 0.4),
-    new Vector3(-0.8, COL_TOP + 0.1, D / 2 + 0.1),
+    new Vector3(1.2, TERRACE_H + COL_H_PORTICO, PORTICO_Z1),
+    new Vector3(DRUM_R, DRUM_Y + 1.2, 0.6),
+    new Vector3(-5, TERRACE_H + WING_H, WING_D / 2),
   ].map((p) => {
     const s = new Mesh(markerGeo, markerMat);
     s.position.copy(p);
@@ -482,119 +672,66 @@ export function createBuilding(opts: { pointCount: number; detail: number }) {
     return s;
   });
 
-  for (const p of parts) {
-    p.mesh.castShadow = true;
-    p.mesh.receiveShadow = true;
-  }
-
-  // ── State → scene ───────────────────────────────────────────────────
+  // ── State → scene ─────────────────────────────────────────────────────
   let look: BuildState['look'] = 'real';
   function setLook(next: BuildState['look']) {
     if (next === look) return;
     look = next;
-    for (const p of parts) {
-      p.mesh.material =
-        next === 'real' ? p.real : next === 'ghost' ? ghost : heat[p.heatIndex ?? 0]!;
-    }
+    for (const p of meshes)
+      p.mesh.material = next === 'real' ? p.real : next === 'ghost' ? ghost : heatFor(p.heatY);
   }
-
-  const hidden = (mesh: { visible: boolean }, on: boolean) => {
-    mesh.visible = on;
-  };
 
   function apply(s: BuildState, time: number) {
     setLook(s.look);
+    const a = s.assembly;
 
-    steps.forEach((step, i) => {
-      const k = easeOut(s.podium * STEPS - i);
-      hidden(step.mesh, k > 0.001);
-      step.mesh.scale.set(1, Math.max(0.001, k), 1);
-      step.mesh.position.y = step.y - (STEP / 2) * (1 - k);
-    });
+    for (const f of flights) {
+      const k = easeInOut(span(a, f.t0, f.t1));
+      f.obj.visible = k > 0.001;
+      f.obj.position.copy(f.home).addScaledVector(f.from, 1 - k);
+      f.obj.rotation.y = f.spin * (1 - k);
+      if (f.grow) f.obj.scale.set(1, Math.max(0.001, k), 1);
+    }
 
-    cols.forEach(([x, z], i) => {
-      const k = easeOut(s.columns * 1.6 - (i / cols.length) * 0.6);
-      const h = Math.max(0.001, COL_SHAFT * k);
-      m.makeScale(1, h, 1).setPosition(x, PODIUM + COL_BASE + h / 2, z);
+    const pk = easeOut(span(a, pedFold.t0, pedFold.t1));
+    pedPivot.visible = pk > 0.001;
+    pedPivot.rotation.x = (Math.PI / 2) * (1 - pk);
+
+    columns.forEach((c, i) => {
+      const k = easeOut(span(a, c.t0, c.t1));
+      const on = k > 0.001 ? 1 : 0.0001;
+      const h = Math.max(0.0001, c.h * (c.from ? 1 : k));
+      v.set(c.x, c.y, c.z);
+      if (c.from) v.lerp(c.from, 1 - k);
+      m.compose(v, q.identity(), sv3.set(c.r * on, h * on, c.r * on));
       shafts.setMatrixAt(i, m);
-      m.makeScale(0.42 * Math.min(1, k * 3), COL_BASE, 0.42 * Math.min(1, k * 3)).setPosition(
-        x,
-        PODIUM + COL_BASE / 2,
-        z,
+      const capOn = (c.from ? k : span(k, 0.9, 1)) > 0 ? on : 0.0001;
+      m.compose(
+        sv3.set(v.x, v.y + h + 0.05, v.z),
+        q,
+        new Vector3(c.r * 3 * capOn, 0.1, c.r * 3 * capOn),
       );
-      bases.setMatrixAt(i, m);
-      const cap = k > 0.95 ? 1 : 0.0001;
-      m.makeScale(0.46 * cap, COL_CAP, 0.46 * cap).setPosition(
-        x,
-        PODIUM + COL_BASE + COL_SHAFT + COL_CAP / 2,
-        z,
-      );
-      caps.setMatrixAt(i, m);
+      caps.setMatrixAt(i * 2, m);
+      m.compose(sv3.set(v.x, v.y + 0.05, v.z), q, new Vector3(c.r * 3 * on, 0.1, c.r * 3 * on));
+      caps.setMatrixAt(i * 2 + 1, m);
     });
-    shafts.instanceMatrix.needsUpdate =
-      bases.instanceMatrix.needsUpdate =
-      caps.instanceMatrix.needsUpdate =
-        true;
+    shafts.instanceMatrix.needsUpdate = true;
+    caps.instanceMatrix.needsUpdate = true;
 
-    const c = easeOut(s.core);
-    hidden(core, c > 0.001);
-    core.scale.set(1, Math.max(0.001, c), 1);
-    core.position.y = PODIUM + (coreH * c) / 2;
-    arches.visible = c > 0.6;
+    for (const g of gores) {
+      const k = easeOut(span(a, g.t0, g.t1));
+      g.pivot.visible = k > 0.001;
+      g.pivot.quaternion.setFromAxisAngle(g.axis, 1.9 * (1 - k));
+    }
 
-    const e = easeOut(s.entab);
-    hidden(entab, e > 0.001);
-    hidden(cornice, e > 0.001);
-    entab.position.y = COL_TOP + ENTAB / 2 + (1 - e) * 1.5;
-    cornice.position.y = COL_TOP + ENTAB + CORNICE / 2 + (1 - e) * 1.7;
-
-    let fi = 0;
-    floors.forEach((f, i) => {
-      const k = easeOut(s.floors - i);
-      const on = k > 0.001;
-      hidden(f.pane, on);
-      hidden(f.band, on);
-      const drop = (1 - k) * 1.2;
-      f.pane.position.y = f.y + (FLOOR_H - 0.08) / 2 + drop;
-      f.band.position.y = f.y + FLOOR_H - 0.04 + drop;
-      f.pane.scale.set(1, Math.max(0.001, k), 1);
-      for (const [x, z, side] of f.fins) {
-        const h = (FLOOR_H - 0.08) * k;
-        m.makeScale(side ? 0.12 : 0.05, Math.max(0.0001, h), side ? 0.05 : 0.12).setPosition(
-          x,
-          f.y + h / 2 + drop,
-          z,
-        );
-        fins.setMatrixAt(fi++, m);
-      }
-      const light = clamp01(s.lights - (i + 1));
-      (f.glow.material as MeshBasicMaterial).opacity = 0.85 * light * (on ? 1 : 0);
-      f.glow.position.y = f.y + FLOOR_H - 0.2 + drop;
-      f.glow.visible = light > 0 && on;
-    });
-    fins.instanceMatrix.needsUpdate = true;
-
-    const g = clamp01(s.lights);
-    archLights.forEach((pane, i) => {
-      (pane.material as MeshBasicMaterial).opacity = 0.5 * clamp01(g * 1.5 - (i % 6) * 0.08);
-    });
-
-    const d = easeOut(s.dome);
-    crown.visible = d > 0.001;
-    crown.scale.setScalar(0.6 + 0.4 * d);
-    crown.position.y = TOWER_TOP + (1 - d) * 1.5;
-    const lanternOn = clamp01(s.lights - FLOORS);
-    (lantern.material as MeshBasicMaterial).opacity = 0.2 + 0.8 * lanternOn;
-
-    coneMat.opacity = 0.11 * clamp01(s.uplights);
-    for (const cone of uplights) cone.visible = s.uplights > 0;
+    shadowMat.uniforms.uOpacity!.value = 0.6 * easeOut(span(a, 0, 0.1));
+    innerGlowMat.opacity = 0.35 * s.glow;
+    lanternGlowMat.opacity = 0.12 + 0.6 * s.glow;
 
     wireMat.opacity = s.wireOpacity;
     wire.visible = s.wireOpacity > 0.001;
     wireGeo.setDrawRange(0, Math.floor(wireCount * clamp01(s.wire)) & ~1);
-
     scafMat.opacity = 0.55 * clamp01(s.scaffold);
-
     markerMat.opacity = s.markers * (0.55 + 0.45 * Math.sin(time * 6));
     for (const mk of markers) {
       mk.visible = s.markers > 0.01;
@@ -610,9 +747,7 @@ export function createBuilding(opts: { pointCount: number; detail: number }) {
     dispose() {
       for (const d of disposables) d.dispose();
       shafts.dispose();
-      bases.dispose();
       caps.dispose();
-      fins.dispose();
     },
   };
 }

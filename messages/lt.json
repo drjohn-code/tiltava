@@ -209,10 +209,11 @@
   },
   "hero3d": {
     "scan": "Lazerinis skenavimas · {points} taškų",
-    "base": "Pakopos ir kolonada",
-    "floors": "Stiklas ir chromas · {floor} aukštas iš 7",
-    "done": "Kupolas apšviestas · paruošta perdavimui",
-    "hint": "Slinkite – aukštai kils"
+    "base": "Terasa ir sparnai",
+    "columns": "Kolonados ir portikas",
+    "dome": "Būgnas ir kupolas",
+    "done": "Žibintas uždėtas · paruošta perdavimui",
+    "hint": "Slinkite – pastatas susirinks"
   },
   "art": {
     "water": "Vanduo",
