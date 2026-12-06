@@ -19,8 +19,9 @@ export function LanguageSwitch({
   label: string;
   tone?: 'light' | 'dark';
 }) {
-  const muted = tone === 'light' ? 'text-graphite hover:text-steel' : 'text-mist hover:text-lime';
-  const current = tone === 'light' ? 'text-steel' : 'text-lime';
+  void tone;
+  const muted = 'text-mist hover:text-lime';
+  const current = 'text-lime';
 
   return (
     <nav aria-label={label}>
@@ -31,7 +32,7 @@ export function LanguageSwitch({
           return (
             <li key={l} className="flex items-center">
               {i > 0 && (
-                <span aria-hidden="true" className="px-0.5 text-graphite">
+                <span aria-hidden="true" className="px-0.5 text-mist">
                   |
                 </span>
               )}

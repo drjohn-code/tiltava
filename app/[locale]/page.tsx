@@ -102,7 +102,7 @@ export default async function HomePage({ params }: Props) {
             <Hoist as="h2" id="services-title" cable>
               {home.services.h2}
             </Hoist>
-            <Hoist as="p" className="mt-5 text-lg text-graphite">
+            <Hoist as="p" className="mt-5 text-lg text-mist">
               {home.services.intro}
             </Hoist>
           </div>
@@ -177,7 +177,7 @@ export default async function HomePage({ params }: Props) {
             <Hoist as="h2" id="materials-title" cable>
               {home.materials.h2}
             </Hoist>
-            <Hoist as="p" className="mt-5 text-lg text-graphite">
+            <Hoist as="p" className="mt-5 text-lg text-mist">
               {home.materials.body}
             </Hoist>
             <Hoist className="mt-8">
@@ -235,7 +235,7 @@ export default async function HomePage({ params }: Props) {
           <Hoist as="h2" id="locations-title" cable>
             {home.locations.h2}
           </Hoist>
-          <Hoist as="p" className="mt-5 text-lg text-graphite">
+          <Hoist as="p" className="mt-5 text-lg text-mist">
             {home.locations.intro}
           </Hoist>
         </div>
@@ -264,7 +264,6 @@ export default async function HomePage({ params }: Props) {
         density="light"
         label={false}
         labelledBy="faq-title"
-        className="border-t border-lime-2"
       >
         <div className="grid gap-10 lg:grid-cols-12">
           <Hoist as="h2" id="faq-title" cable className="lg:col-span-4">

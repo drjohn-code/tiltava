@@ -48,7 +48,7 @@ export default async function ServicesPage({ params }: LocaleParams) {
               <li key={c.id}>
                 <a
                   href={`#${categoryAnchor(locale, c.id)}`}
-                  className="inline-flex min-h-11 items-center rounded-tag border border-steel/25 bg-white/60 px-4 font-medium hover:border-amber"
+                  className="glass-chip inline-flex min-h-11 items-center px-4 font-medium"
                 >
                   {t(`categories.${c.id}.name`)}
                 </a>
@@ -81,7 +81,7 @@ export default async function ServicesPage({ params }: LocaleParams) {
                   <Hoist as="h2" id={`${anchor}-title`}>
                     {t(`categories.${c.id}.name`)}
                   </Hoist>
-                  <Hoist as="p" className="mt-3 text-lg text-graphite">
+                  <Hoist as="p" className="mt-3 text-lg text-mist">
                     {t(`categories.${c.id}.intro`)}
                   </Hoist>
                 </div>

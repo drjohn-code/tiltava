@@ -2,7 +2,14 @@ import { Hoist } from '@/components/build/Hoist';
 
 import type { Layer } from '@/lib/shared-copy';
 
-const FILLS = ['#0F1B2D', '#E7E1D5', '#3A4E6B', '#E9A23B', '#F5F2EC'];
+/** Swatches in the site's materials: dark metal, chrome, glass, amber, mist. */
+const FILLS = [
+  'linear-gradient(180deg, #3a4e6b, #0f1b2d)',
+  'linear-gradient(90deg, #8fa3bb, #f4f8fc 45%, #a9b6c6 60%, #eef3f9)',
+  'linear-gradient(160deg, rgb(143 211 255 / 0.9), rgb(111 168 216 / 0.45))',
+  'linear-gradient(180deg, #f6c672, #d08a2c)',
+  'linear-gradient(180deg, #c9d2de, #6e7c8f)',
+];
 
 /**
  * The wall assembly as an HTML list (§7.7 fallback): each layer with a swatch,
@@ -16,19 +23,19 @@ export function LayerStack({ layers }: { layers: readonly Layer[] }) {
         <li
           key={layer.name}
           data-layer={i}
-          className="grid grid-cols-[auto_1fr] items-start gap-4 rounded-card border border-lime-2 bg-white/60 p-4 sm:p-5"
+          className="glass grid grid-cols-[auto_1fr] items-start gap-4 p-4 sm:p-5"
         >
           <span
             aria-hidden="true"
-            className="mt-1 block h-10 w-4 rounded-[2px] border border-steel/20"
+            className="mt-1 block h-10 w-4 rounded-[3px] border border-white/25"
             style={{ background: FILLS[i % FILLS.length] }}
           />
           <div>
             <p className="flex items-baseline gap-3">
-              <span className="mono-label text-graphite">{String(i + 1).padStart(2, '0')}</span>
+              <span className="mono-label text-mist">{String(i + 1).padStart(2, '0')}</span>
               <span className="font-semibold">{layer.name}</span>
             </p>
-            <p className="mt-1 text-graphite">{layer.text}</p>
+            <p className="mt-1 text-mist">{layer.text}</p>
           </div>
         </li>
       ))}

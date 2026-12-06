@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Locale } from '@/lib/locales';
 import type { Density } from '@/lib/motion/scaffold';
 import { stagePercent, type StageId } from '@/lib/motion/stages';
+import { ConstructionField } from '@/components/art/ConstructionField';
 import { DimensionLine } from './DimensionLine';
 import { stageLabelText } from './StageLabel';
 
@@ -64,7 +65,8 @@ export async function BuildSection({
 }) {
   const p = percent ?? stagePercent(stage);
   const dimLabel = label === undefined ? await stageLabelText(locale, stage, p) : label;
-  const toneClass = tone === 'dark' ? 'bg-steel text-lime' : 'bg-lime text-steel';
+  // Both tones are dark glass now; the tone sets the section's light (globals.css).
+  const toneClass = 'text-lime';
 
   return (
     <section
@@ -83,14 +85,14 @@ export async function BuildSection({
       {...(mode === 'scrub' ? { 'data-pin': pin } : {})}
       {...(mode === 'scrub' && steps ? { 'data-steps': steps } : {})}
     >
-      <div
-        aria-hidden="true"
-        className={`build-grid absolute inset-0 -z-10 ${tone === 'dark' ? 'blueprint-grid-dark' : 'blueprint-grid'}`}
-      />
+      <div aria-hidden="true" className="build-grid absolute inset-0 -z-10 blueprint-grid-dark" />
+      <ConstructionField seed={id} />
       <div aria-hidden="true" className="build-scaffold-layer" data-build-layer="" />
       <span aria-hidden="true" className="build-brackets" />
       <div className={`relative z-10 container-site py-16 sm:py-20 lg:py-28 ${innerClassName}`}>
-        {dimLabel !== false && <DimensionLine label={dimLabel} className="mb-8 lg:mb-12" />}
+        {dimLabel !== false && (
+          <DimensionLine label={dimLabel} className="col-span-full mb-8 lg:mb-12" />
+        )}
         {children}
       </div>
     </section>

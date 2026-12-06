@@ -36,21 +36,14 @@ export async function OfficeCard({
   const location = LOCATIONS.find((l) => l.office === office.id);
   const regionHref = location ? pathFor(locale, { key: 'location', id: location.id }) : null;
   const dark = tone === 'dark';
-  const muted = dark ? 'text-mist' : 'text-graphite';
+  const muted = dark ? 'text-mist' : 'text-mist';
   const link = `font-semibold underline decoration-amber decoration-2 underline-offset-4 ${
-    dark ? 'text-lime hover:decoration-lime' : 'text-steel hover:decoration-steel'
+    dark ? 'text-lime hover:decoration-lime' : 'text-lime hover:decoration-lime'
   }`;
 
   return (
-    <article
-      className={`flex h-full flex-col rounded-card border p-6 ${
-        dark ? 'border-steel-3 bg-steel-2/60' : 'border-lime-2 bg-white/70 shadow-iso'
-      }`}
-    >
-      {/* Amber text fails contrast on light backgrounds (§6.1). */}
-      <p className={`mono-label ${dark ? 'text-amber' : 'text-graphite'}`}>
-        {t(`${office.id}.region`)}
-      </p>
+    <article className="glass card-lift flex h-full flex-col p-6">
+      <p className="mono-label text-amber">{t(`${office.id}.region`)}</p>
       <Heading className="mt-2 text-h3">{t(`${office.id}.city`)}</Heading>
       {summary && <p className={`mt-3 ${muted}`}>{summary}</p>}
       <dl className="mt-5 grid gap-3">

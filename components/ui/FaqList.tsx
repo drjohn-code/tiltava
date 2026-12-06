@@ -19,12 +19,10 @@ export function FaqList({
   headingLevel?: 'h3' | 'h4';
 }) {
   const Heading = headingLevel;
-  const border = tone === 'dark' ? 'border-steel-3' : 'border-lime-2';
-  const muted = tone === 'dark' ? 'text-mist' : 'text-graphite';
+  void tone;
+  const muted = 'text-mist';
   return (
-    <div
-      className={`divide-y border-y ${border} ${tone === 'dark' ? 'divide-steel-3' : 'divide-lime-2'}`}
-    >
+    <div className="glass divide-y divide-white/10 px-5 sm:px-7">
       {items.map((item) => (
         <details key={item.q} className="group faq-item">
           <summary className="flex min-h-14 cursor-pointer list-none items-start justify-between gap-6 py-4">

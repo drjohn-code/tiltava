@@ -43,7 +43,7 @@ const LAYERS: LayerSpec[] = [
   {
     index: 4, // interior finish: gypsum board
     thickness: 0.18,
-    render: (x) => slab(x, 0.18, ['#EEF3F8', '#D9E2EC', '#B7C3D2']),
+    render: (x) => slab(x, 0.18, ['#B9C8D9', '#7E92AA', '#4F6078']),
   },
   {
     index: 0, // structure: studs with top and bottom plates
@@ -58,9 +58,9 @@ const LAYERS: LayerSpec[] = [
         <>
           {[bottom, ...studs, top].map((f, i) => (
             <g key={i}>
-              <path d={f.right} fill="#7D8A9C" />
-              <path d={f.left} fill="#AEB9C7" />
-              <path d={f.top} fill="#E8EEF5" />
+              <path d={f.right} fill="#4B5A70" />
+              <path d={f.left} fill="#8C9CB1" />
+              <path d={f.top} fill="#DCE6F1" />
             </g>
           ))}
         </>
@@ -89,7 +89,7 @@ const LAYERS: LayerSpec[] = [
     thickness: 1.0,
     render: (x) => (
       <>
-        {slab(x, 1.0, ['#C7D3E1', '#9AA9BF', '#7A8AA3'])}
+        {slab(x, 1.0, ['#A5BCD4', '#6C84A2', '#4A5F7D'])}
         {[0.9, 1.8, 2.7, 3.6, 4.5].map((z) => (
           <path
             key={z}

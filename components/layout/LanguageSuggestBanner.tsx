@@ -110,21 +110,21 @@ export function LanguageSuggestBanner({
       lang={targetLocale}
       className="fixed inset-x-3 top-[calc(var(--header-h)+0.75rem)] z-40 sm:inset-x-auto sm:right-4 sm:max-w-sm"
     >
-      <div className="relative rounded-card bg-steel p-4 pr-12 text-lime shadow-iso">
+      <div className="glass-strong p-4 pr-12 text-lime">
         <p className="text-small">{strings.text}</p>
         <div className="mt-3 flex gap-2">
           <a
             href={targetHref}
             hrefLang={targetLocale}
             onClick={() => storeChoice(targetLocale)}
-            className="inline-flex min-h-11 items-center rounded-tag bg-amber px-4 text-[0.95rem] font-semibold text-steel"
+            className="glass-amber inline-flex min-h-11 items-center rounded-full px-4 text-[0.95rem] font-semibold text-steel"
           >
             {strings.switch}
           </a>
           <button
             type="button"
             onClick={stay}
-            className="inline-flex min-h-11 items-center rounded-tag border-2 border-lime px-4 text-[0.95rem] font-semibold"
+            className="glass-chip inline-flex min-h-11 items-center px-4 text-[0.95rem] font-semibold"
           >
             {strings.stay}
           </button>

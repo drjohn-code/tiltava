@@ -86,18 +86,18 @@ export default async function ContactPage({ params }: LocaleParams) {
           <p
             id="lead-sent"
             role="status"
-            className="target-note mb-6 rounded-card border-2 border-success bg-white p-4 font-semibold"
+            className="target-note glass mb-6 border-2 border-success p-4 font-semibold"
           >
             {t('form.success')}
           </p>
           <p
             id="lead-failed"
             role="alert"
-            className="target-note mb-6 rounded-card border-2 border-error bg-white p-4 font-semibold"
+            className="target-note glass mb-6 border-2 border-error p-4 font-semibold"
           >
             {t('form.failed')}
           </p>
-          <div className="rounded-card border border-lime-2 bg-white/80 p-6 shadow-iso sm:p-8">
+          <div className="glass-strong p-6 sm:p-8">
             <QuoteForm
               locale={locale}
               strings={strings}

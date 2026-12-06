@@ -16,14 +16,44 @@
   --c-graphite: #4a5566; /* secondary text on light */
   --c-mist: #a9b4c4; /* secondary text on dark */
   --c-line: #c9d2de; /* blueprint lines on dark (at 20–40% opacity) */
-  --c-success: #2f8f6b;
-  --c-error: #c2412d;
+  --c-success: #4cc08f; /* lightened for the dark glass surfaces */
+  --c-error: #ff8a75;
 
   /* Logo on dark backgrounds: limestone block faces (Appendix A, on-dark SVG). */
   --c-lime-face-2: #c9c2b4;
   --c-lime-face-3: #9e978a;
 
   --header-h: 4rem;
+
+  /* Liquid glass (the site's surface system): a frosted, slightly milky fill,
+     a bright specular rim on the top-left, a cool reflected edge on the
+     bottom-right and a soft deep shadow. Reused by every card, panel, bar,
+     pill button and field, so the whole site reads as one material. */
+  --glass-fill: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.12),
+    rgb(255 255 255 / 0.04) 42%,
+    rgb(255 255 255 / 0.07)
+  );
+  --glass-fill-strong: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.16),
+    rgb(255 255 255 / 0.07) 50%,
+    rgb(255 255 255 / 0.1)
+  );
+  --glass-edge: rgb(255 255 255 / 0.14);
+  --glass-rim: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.7),
+    rgb(255 255 255 / 0.08) 30%,
+    rgb(255 255 255 / 0) 55%,
+    rgb(150 205 255 / 0.45)
+  );
+  --glass-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(0 0 0 / 0.3),
+    0 28px 60px -30px rgb(0 0 0 / 0.75);
+  --glass-blur: blur(20px) saturate(170%);
+  --c-glow: #6fb7ff; /* cool engineering light for glows and the ambient field */
 }
 
 @media (min-width: 64rem) {
@@ -69,7 +99,7 @@
   --text-small--line-height: 1.45;
 
   --radius-tag: 4px;
-  --radius-card: 10px;
+  --radius-card: 20px;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -77,14 +107,14 @@
    ────────────────────────────────────────────────────────────────────────── */
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: dark;
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: calc(var(--header-h) + 1rem);
   }
 
   body {
-    background-color: var(--c-lime);
-    color: var(--c-steel);
+    background-color: var(--c-steel);
+    color: var(--c-lime);
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: 1.5;
@@ -120,8 +150,8 @@
     text-wrap: pretty;
   }
 
-  /* Focus: amber ring (§12) with a steel inner ring so it also reaches 3:1 on
-     Limestone (WCAG 2.2 non-text contrast). */
+  /* Focus: amber ring (§12) with a steel inner ring, so it reaches 3:1 on the
+     glass surfaces too (WCAG 2.2 non-text contrast). */
   :focus-visible {
     outline: 2px solid var(--c-amber);
     outline-offset: 2px;
@@ -171,7 +201,7 @@
 
 /* Blueprint grid: 1 px lines, 24 px cells (§6.3). */
 @utility blueprint-grid {
-  --grid-line: color-mix(in srgb, var(--c-steel) 8%, transparent);
+  --grid-line: color-mix(in srgb, var(--c-line) 7%, transparent);
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
@@ -188,7 +218,7 @@
 
 /* Isometric offset shadow: a solid block offset down-right (§6.3). */
 @utility shadow-iso {
-  box-shadow: 6px 6px 0 0 color-mix(in srgb, var(--c-steel-2) 12%, transparent);
+  box-shadow: var(--glass-shadow);
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -274,14 +304,14 @@
   }
 
   .prose li::marker {
-    color: var(--c-amber-lo);
+    color: var(--c-amber);
   }
 
   /* Links in body text: a quiet underline, and an amber line that draws
      from left to right on hover (§7.10). */
   .prose a {
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--c-steel) 45%, transparent);
+    text-decoration-color: color-mix(in srgb, var(--c-lime) 45%, transparent);
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
     background: linear-gradient(var(--c-amber), var(--c-amber)) left 100% / 0% 2px no-repeat;
@@ -304,7 +334,7 @@
 
   .prose th,
   .prose td {
-    border-bottom: 1px solid var(--c-lime-2);
+    border-bottom: 1px solid var(--glass-edge);
     padding: 0.6em 0.75em 0.6em 0;
     text-align: left;
     vertical-align: top;
@@ -316,7 +346,7 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
     font-size: 0.75rem;
-    color: var(--c-graphite);
+    color: var(--c-mist);
   }
 
   .table-scroll {
@@ -330,9 +360,10 @@
     top: 0;
     z-index: 50;
     height: var(--header-h);
-    background-color: color-mix(in srgb, var(--c-lime) 92%, transparent);
+    background: linear-gradient(to bottom, rgb(15 27 45 / 0.72), rgb(15 27 45 / 0.4));
     border-bottom: 1px solid transparent;
-    backdrop-filter: saturate(140%) blur(8px);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
   }
 
   @supports (animation-timeline: scroll()) {
@@ -354,9 +385,11 @@
 
   @keyframes header-condense {
     to {
-      background-color: var(--c-lime);
-      border-bottom-color: var(--c-lime-2);
-      box-shadow: 0 6px 0 0 color-mix(in srgb, var(--c-steel-2) 6%, transparent);
+      background: linear-gradient(to bottom, rgb(15 27 45 / 0.78), rgb(15 27 45 / 0.62));
+      border-bottom-color: var(--glass-edge);
+      box-shadow:
+        inset 0 -1px 0 0 rgb(255 255 255 / 0.04),
+        0 18px 40px -24px rgb(0 0 0 / 0.8);
     }
   }
 
@@ -377,7 +410,9 @@
     margin: 0;
     border: 0;
     padding: 0;
-    background: var(--c-steel);
+    background: linear-gradient(160deg, rgb(27 42 64 / 0.82), rgb(15 27 45 / 0.9));
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    backdrop-filter: blur(28px) saturate(170%);
     color: var(--c-lime);
     overflow-y: auto;
   }
@@ -394,14 +429,7 @@
    data-build-state is "done".
    ────────────────────────────────────────────────────────────────────────── */
 @layer components {
-  .build-section[data-tone='light'] {
-    --scaffold-line: color-mix(in srgb, var(--c-graphite) 50%, transparent);
-    --scaffold-board: color-mix(in srgb, var(--c-lime-2) 90%, transparent);
-    --dim-line: color-mix(in srgb, var(--c-graphite) 70%, transparent);
-    --dim-label: var(--c-graphite);
-    --bracket: color-mix(in srgb, var(--c-graphite) 60%, transparent);
-  }
-
+  .build-section[data-tone='light'],
   .build-section[data-tone='dark'] {
     --scaffold-line: color-mix(in srgb, var(--c-line) 45%, transparent);
     --scaffold-board: color-mix(in srgb, var(--c-steel-3) 55%, transparent);
@@ -581,7 +609,7 @@
 
   .build-meter__bar {
     height: 3px;
-    background: color-mix(in srgb, var(--c-steel) 12%, transparent);
+    background: rgb(255 255 255 / 0.08);
   }
 
   .build-meter__bar-fill {
@@ -598,10 +626,12 @@
     top: 7px;
     left: 16px;
     padding: 1px 6px;
-    border: 1px solid var(--c-lime-2);
-    border-radius: var(--radius-tag);
-    background: color-mix(in srgb, var(--c-lime) 94%, transparent);
-    color: var(--c-steel);
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background: var(--glass-fill-strong);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    color: var(--c-lime);
     font-size: 0.6875rem;
   }
 
@@ -630,18 +660,20 @@
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      padding: 8px 6px;
-      border: 1px solid var(--c-lime-2);
-      border-radius: var(--radius-tag);
-      background: color-mix(in srgb, var(--c-lime) 94%, transparent);
-      box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--c-steel-2) 10%, transparent);
+      padding: 10px 6px;
+      border: 1px solid var(--glass-edge);
+      border-radius: 999px;
+      background: var(--glass-fill);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      box-shadow: var(--glass-shadow);
       transform: translateY(-50%);
     }
   }
 
   .build-meter__readout {
     min-width: 3.6em;
-    color: var(--c-steel);
+    color: var(--c-lime);
     font-size: 0.6875rem;
     text-align: center;
   }
@@ -661,12 +693,12 @@
 
   .build-meter__block {
     flex: 1;
-    border-radius: 1px;
-    background: color-mix(in srgb, var(--c-steel) 10%, transparent);
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.08);
   }
 
   .build-meter__block[data-state='filled'] {
-    background: var(--c-steel);
+    background: linear-gradient(90deg, #dfe8f3, #8fa3bb);
   }
 
   .build-meter__block[data-state='active'] {
@@ -693,20 +725,23 @@
   .build-meter__tick {
     width: 5px;
     height: 1.5px;
-    background: var(--c-steel);
+    background: var(--c-mist);
   }
 
   .build-meter__link[aria-current] .build-meter__tick {
     width: 9px;
-    background: var(--c-amber-lo);
+    background: var(--c-amber);
   }
 
   .build-meter__label {
     position: absolute;
     right: calc(100% + 10px);
     padding: 3px 8px;
-    border-radius: var(--radius-tag);
-    background: var(--c-steel);
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background: rgb(15 27 45 / 0.85);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     color: var(--c-lime);
     font-size: 0.6875rem;
     white-space: nowrap;
@@ -789,8 +824,11 @@
 
   .card-lift:hover,
   .card-lift:focus-within {
-    transform: translate(-2px, -4px);
-    box-shadow: 10px 10px 0 0 color-mix(in srgb, var(--c-steel-2) 14%, transparent);
+    transform: translateY(-4px);
+    box-shadow:
+      var(--glass-shadow),
+      0 0 0 1px rgb(255 255 255 / 0.1),
+      0 30px 70px -30px color-mix(in srgb, var(--c-glow) 45%, transparent);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -846,6 +884,19 @@
     opacity: 0;
     transition: opacity 700ms ease-out;
     pointer-events: none;
+  }
+
+  /* Feather the canvas edges so the scene has no rectangle against the page. */
+  .hero-3d__canvas,
+  .method-art__canvas {
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 6%, #000 94%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent, #000 6%, #000 94%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+    mask-composite: intersect;
   }
 
   .hero-3d__canvas {
@@ -1266,5 +1317,379 @@
       top: var(--header-h);
       min-height: calc(100svh - var(--header-h));
     }
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Liquid glass. One material for every surface: cards, panels, the header,
+   banners, pill buttons and form fields. Glass needs something behind it to
+   bend, so the page carries an ambient light field (cool engineering light,
+   a trace of amber) that the frosted surfaces blur and pick up.
+   ────────────────────────────────────────────────────────────────────────── */
+@layer base {
+  body {
+    position: relative;
+  }
+
+  /* The ambient light field, fixed behind everything. Pure CSS, no image. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60vmax 45vmax at 88% 8%, rgb(64 140 230 / 0.2), transparent 62%),
+      radial-gradient(50vmax 40vmax at 4% 48%, rgb(111 183 255 / 0.11), transparent 60%),
+      radial-gradient(45vmax 35vmax at 72% 96%, rgb(233 162 59 / 0.09), transparent 60%),
+      radial-gradient(40vmax 30vmax at 30% 0%, rgb(160 205 255 / 0.07), transparent 60%),
+      linear-gradient(180deg, #0f1b2d, #0b1524 60%, #0f1b2d);
+  }
+}
+
+@layer components {
+  .glass,
+  .glass-strong {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--radius-card);
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .glass-strong {
+    background: var(--glass-fill-strong);
+  }
+
+  /* The specular rim: a gradient hairline, bright where the light hits. */
+  .glass::before,
+  .glass-strong::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--glass-rim);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  /* The sheen: a soft highlight that follows the pointer (--mx/--my are set by
+     the motion runtime; without it the light rests at the top left). */
+  .glass::after,
+  .glass-strong::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(
+      26rem circle at var(--mx, 18%) var(--my, -10%),
+      rgb(255 255 255 / 0.11),
+      transparent 55%
+    );
+    pointer-events: none;
+    transition: opacity 300ms ease;
+  }
+
+  /* Smaller glass: tags, chips, pills. */
+  .glass-chip {
+    position: relative;
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.16);
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .glass-chip:hover {
+    border-color: rgb(255 255 255 / 0.3);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.25),
+      0 10px 30px -14px color-mix(in srgb, var(--c-glow) 60%, transparent);
+  }
+
+  /* Liquid amber: the primary action, a lit drop of amber glass. */
+  .glass-amber {
+    border: 1px solid rgb(255 214 150 / 0.7);
+    background:
+      radial-gradient(120% 90% at 50% -20%, rgb(255 236 200 / 0.75), transparent 55%),
+      linear-gradient(180deg, #f6c672, #e9a23b 55%, #d08a2c);
+    color: var(--c-steel);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.65),
+      inset 0 -2px 6px 0 rgb(150 85 10 / 0.35),
+      0 10px 30px -10px rgb(233 162 59 / 0.65);
+  }
+
+  .glass-amber:hover {
+    background:
+      radial-gradient(120% 90% at 50% -20%, rgb(255 244 220 / 0.85), transparent 55%),
+      linear-gradient(180deg, #f8d083, #f0ae4a 55%, #d8922f);
+  }
+
+  /* Form fields: recessed glass. */
+  .glass-field {
+    border: 1px solid rgb(255 255 255 / 0.18);
+    background: rgb(5 12 22 / 0.45);
+    color: var(--c-lime);
+    box-shadow: inset 0 2px 6px 0 rgb(0 0 0 / 0.35);
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .glass-field::placeholder {
+    color: var(--c-mist);
+  }
+
+  .glass-field:hover {
+    border-color: rgb(255 255 255 / 0.3);
+  }
+
+  .glass-field:focus {
+    border-color: var(--c-amber);
+  }
+
+  .glass-field option {
+    background: var(--c-steel);
+    color: var(--c-lime);
+  }
+
+  /* A hairline that fades out at both ends, for section and list rules. */
+  .rule-glow {
+    border: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.16) 20%,
+      rgb(160 205 255 / 0.35) 50%,
+      rgb(255 255 255 / 0.16) 80%,
+      transparent
+    );
+  }
+
+  /* Sections: a faint lift for the "light" tone, a deeper well for "dark", so
+     the rhythm of the page stays without solid colour blocks. */
+  .build-section[data-tone='light'] {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.018), rgb(255 255 255 / 0.03));
+  }
+
+  .build-section[data-tone='dark'] {
+    background: linear-gradient(180deg, rgb(4 10 20 / 0.35), rgb(4 10 20 / 0.5));
+  }
+
+  .build-section + .build-section::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(160 205 255 / 0.28) 30%,
+      rgb(255 255 255 / 0.4) 50%,
+      rgb(160 205 255 / 0.28) 70%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  /* Browsers without backdrop-filter get a denser fill, so text stays legible. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass,
+    .glass-strong,
+    .glass-chip,
+    .site-header {
+      background: rgb(27 42 64 / 0.94);
+    }
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Construction particles and the survey dial (components/art/ConstructionField).
+   Decorative; scroll-driven where supported, still everywhere else.
+   ────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .cf {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    view-timeline-name: --cf;
+    view-timeline-axis: block;
+  }
+
+  .cf__p {
+    position: absolute;
+    rotate: var(--rot);
+    --shift: 60px;
+  }
+
+  .cf__p[data-depth='1'] {
+    --shift: 30px;
+    opacity: 0.22;
+    filter: blur(1.2px);
+  }
+
+  .cf__p[data-depth='2'] {
+    --shift: 80px;
+    opacity: 0.38;
+  }
+
+  .cf__p[data-depth='3'] {
+    --shift: 150px;
+    opacity: 0.7;
+    filter: drop-shadow(0 0 8px rgb(111 183 255 / 0.35));
+  }
+
+  /* Fewer particles on small screens. */
+  @media (max-width: 47.99rem) {
+    .cf__p:nth-of-type(n + 8) {
+      display: none;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .cf__p {
+        animation: cf-drift linear both;
+        animation-timeline: --cf;
+        animation-range: cover;
+      }
+
+      .survey-dial__ring {
+        animation: dial-turn linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 120vh;
+      }
+    }
+  }
+
+  @keyframes cf-drift {
+    from {
+      translate: 0 var(--shift);
+      rotate: var(--rot);
+    }
+
+    to {
+      translate: 0 calc(var(--shift) * -1);
+      rotate: calc(var(--rot) + var(--spin));
+    }
+  }
+
+  @keyframes dial-turn {
+    to {
+      rotate: 75deg;
+    }
+  }
+
+  .survey-dial {
+    position: absolute;
+    top: 50%;
+    right: -6%;
+    width: min(46vw, 560px);
+    aspect-ratio: 1;
+    translate: 0 -50%;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.9;
+  }
+
+  .survey-dial svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (max-width: 63.99rem) {
+    .survey-dial {
+      width: 80vw;
+      right: -30%;
+      opacity: 0.45;
+    }
+  }
+
+  /* Inner page header: the blueprint field fades out downwards, and a glowing
+     rule closes it instead of a hard border. */
+  .page-hero__field {
+    mask-image: linear-gradient(180deg, #000 40%, transparent);
+  }
+
+  .page-hero::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(160 205 255 / 0.28) 30%,
+      rgb(255 255 255 / 0.4) 50%,
+      rgb(160 205 255 / 0.28) 70%,
+      transparent
+    );
+  }
+
+  /* Stat band cells: glass dividers. */
+  .stat-cell + .stat-cell {
+    border-top: 1px solid var(--glass-edge);
+  }
+
+  @media (min-width: 40rem) {
+    .stat-cell + .stat-cell {
+      border-top: 0;
+      border-left: 1px solid var(--glass-edge);
+    }
+
+    .stat-cell:nth-child(3) {
+      border-left: 0;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .stat-cell:nth-child(3) {
+      border-left: 1px solid var(--glass-edge);
+    }
+  }
+
+  .site-footer {
+    background: linear-gradient(180deg, rgb(4 10 20 / 0.4), rgb(4 10 20 / 0.75));
+  }
+
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(160 205 255 / 0.28) 30%,
+      rgb(255 255 255 / 0.4) 50%,
+      rgb(160 205 255 / 0.28) 70%,
+      transparent
+    );
   }
 }

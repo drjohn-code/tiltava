@@ -53,6 +53,7 @@ export function mountHero(canvas: HTMLCanvasElement, opts: Options): HeroEngine 
 
   const stage = createStage(canvas, settings, {
     fov: 28,
+    background: '#0F1B2D',
     frame: (time) => update(time),
     onFirstFrame: opts.onReady,
   });

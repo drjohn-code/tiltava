@@ -16,18 +16,18 @@ export async function ServiceCard({
   const t = await getTranslations({ locale, namespace: 'common' });
   const Heading = headingLevel;
   return (
-    <article className="card-lift relative flex h-full flex-col rounded-card border border-lime-2 bg-white/70 p-6 shadow-iso">
+    <article className="glass card-lift flex h-full flex-col p-6">
       <Heading className="text-xl leading-snug">
         <Link href={service.href} className="after:absolute after:inset-0 after:content-['']">
           {service.name}
         </Link>
       </Heading>
-      <p className="mt-3 text-graphite">{service.summary}</p>
+      <p className="mt-3 text-mist">{service.summary}</p>
       <p className="mt-auto flex items-center justify-between gap-4 pt-5">
-        <span className="mono-label text-graphite">
+        <span className="mono-label text-mist">
           {service.entry.markets.map((m) => t(m)).join(' · ')}
         </span>
-        <span aria-hidden="true" className="font-semibold text-amber-lo">
+        <span aria-hidden="true" className="font-semibold text-amber">
           →
         </span>
       </p>

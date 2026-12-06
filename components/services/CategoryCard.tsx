@@ -19,10 +19,7 @@ export async function CategoryCard({ locale, category }: { locale: Locale; categ
   const name = t(`${category}.name`);
 
   return (
-    <Hoist
-      as="article"
-      className="card-lift flex h-full flex-col rounded-card border border-lime-2 bg-white/70 p-6 shadow-iso"
-    >
+    <Hoist as="article" className="glass card-lift flex h-full flex-col p-6">
       <IsoIcon category={category} className="h-24 w-auto self-start" />
       <h3 className="mt-4 text-h3">
         <Link
@@ -32,17 +29,17 @@ export async function CategoryCard({ locale, category }: { locale: Locale; categ
           {name}
         </Link>
       </h3>
-      <p className="mt-3 text-graphite">{t(`${category}.intro`)}</p>
-      <ul className="mt-5 grid gap-1 border-t border-lime-2 pt-4">
+      <p className="mt-3 text-mist">{t(`${category}.intro`)}</p>
+      <ul className="mt-5 grid gap-1 border-t border-white/10 pt-4">
         {services.map((s) => (
           <li key={s.id}>
             <Link
               href={s.href}
-              className="group inline-flex min-h-10 items-center gap-2 font-medium text-steel"
+              className="group inline-flex min-h-10 items-center gap-2 font-medium text-lime"
             >
               <span
                 aria-hidden="true"
-                className="text-amber-lo transition-transform group-hover:translate-x-0.5"
+                className="text-amber transition-transform group-hover:translate-x-0.5"
               >
                 →
               </span>
@@ -53,9 +50,7 @@ export async function CategoryCard({ locale, category }: { locale: Locale; categ
           </li>
         ))}
       </ul>
-      <p className="mt-auto pt-5 mono-label text-graphite">
-        {t('count', { count: services.length })}
-      </p>
+      <p className="mt-auto pt-5 mono-label text-mist">{t('count', { count: services.length })}</p>
     </Hoist>
   );
 }

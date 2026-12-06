@@ -40,7 +40,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Hoist className="rounded-card border border-lime-2 bg-white/60 p-6 shadow-iso">
       <h3 className="text-xl">{title}</h3>
-      <p className="mt-2 text-graphite">{children}</p>
+      <p className="mt-2 text-mist">{children}</p>
     </Hoist>
   );
 }
@@ -107,7 +107,7 @@ export default async function MotionTestPage({ params }: { params: Promise<{ loc
           <Hoist as="h2" id="foundation-title" cable className="max-w-3xl">
             Once mode: set-out, scaffold, hoist, strike
           </Hoist>
-          <Hoist as="p" className="mt-6 max-w-2xl text-lg text-graphite">
+          <Hoist as="p" className="mt-6 max-w-2xl text-lg text-mist">
             The sequence plays once when the top of the section reaches 80 % of the viewport and
             takes 1.6 s (1.1 s on phones). Only the corner brackets and the dimension line stay
             behind.
@@ -168,14 +168,14 @@ export default async function MotionTestPage({ params }: { params: Promise<{ loc
           <Hoist as="h2" id="envelope-title" cable className="max-w-3xl">
             Dense scaffold, light tone
           </Hoist>
-          <Hoist as="p" className="mt-6 max-w-2xl text-lg text-graphite">
+          <Hoist as="p" className="mt-6 max-w-2xl text-lg text-mist">
             Dense sections use 120 px bays and 90 px lifts. Large sections merge scaffold parts so
             the overlay never exceeds 250 SVG elements.
           </Hoist>
           <Hoist as="ol" className="mt-10 grid gap-3 sm:grid-cols-5">
             {LAYERS.map((layer, i) => (
               <li key={layer} className="rounded-card border border-lime-2 p-4">
-                <span className="mono-label text-graphite">{String(i + 1).padStart(2, '0')}</span>
+                <span className="mono-label text-mist">{String(i + 1).padStart(2, '0')}</span>
                 <p className="mt-2 font-semibold">{layer}</p>
               </li>
             ))}
@@ -207,7 +207,7 @@ export default async function MotionTestPage({ params }: { params: Promise<{ loc
           <Hoist as="h2" id="finishes-title" cable className="max-w-3xl">
             A section taller than the screen
           </Hoist>
-          <Hoist as="p" className="mt-6 max-w-2xl text-lg text-graphite">
+          <Hoist as="p" className="mt-6 max-w-2xl text-lg text-mist">
             The scaffold stands on the section&rsquo;s bottom edge and rises past the fold. Text
             never stays hidden for more than 700 ms after the section enters the viewport.
           </Hoist>
@@ -220,7 +220,7 @@ export default async function MotionTestPage({ params }: { params: Promise<{ loc
           </div>
           <div className="mt-12 grid gap-6 md:grid-cols-2">
             {[1, 2, 3, 4].map((n) => (
-              <Hoist key={n} as="p" className="text-graphite">
+              <Hoist key={n} as="p" className="text-mist">
                 Filler paragraph {n} to make this section tall. The hoist staggers blocks in
                 document order: heading, then text, then cards, so long sections settle from the top
                 down.

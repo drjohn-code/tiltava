@@ -68,13 +68,7 @@ export default async function MaterialsPage({ params }: LocaleParams) {
           </div>
         </div>
       </BuildSection>
-      <BuildSection
-        id="details"
-        locale={locale}
-        stage="finishes"
-        density="light"
-        className="border-t border-lime-2"
-      >
+      <BuildSection id="details" locale={locale} stage="finishes" density="light">
         <Hoist className="prose">
           <MdxContent code={doc.mdx} />
         </Hoist>

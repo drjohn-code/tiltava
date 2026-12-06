@@ -108,13 +108,7 @@ export default async function LocationPage({ params }: Props) {
         </Hoist>
       </BuildSection>
 
-      <BuildSection
-        id="services"
-        locale={locale}
-        stage="finishes"
-        labelledBy="services-title"
-        className="border-t border-lime-2"
-      >
+      <BuildSection id="services" locale={locale} stage="finishes" labelledBy="services-title">
         <Hoist as="h2" id="services-title" cable>
           {t('common.servicesHere')}
         </Hoist>

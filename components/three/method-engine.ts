@@ -31,6 +31,7 @@ export function mountMethod(
 
   const stage = createStage(canvas, opts.settings, {
     fov: 28,
+    background: '#0F1B2D',
     frame: (time) => update(time),
     onFirstFrame: opts.onReady,
   });

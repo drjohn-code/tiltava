@@ -78,7 +78,7 @@ export function ConsentBanner({
   }
 
   const btn =
-    'inline-flex min-h-11 items-center justify-center rounded-tag px-4 text-[0.95rem] font-semibold';
+    'inline-flex min-h-11 items-center justify-center rounded-full px-5 text-[0.95rem] font-semibold';
 
   return (
     <div
@@ -89,9 +89,9 @@ export function ConsentBanner({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="mx-auto max-w-3xl rounded-card border border-lime-2 bg-lime p-4 text-steel shadow-iso outline-none sm:p-5"
+        className="glass-strong mx-auto max-w-3xl p-4 text-lime outline-none sm:p-5"
       >
-        <p id={titleId} className="mono-label text-graphite">
+        <p id={titleId} className="mono-label text-mist">
           {strings.title}
         </p>
         <p className="mt-2 text-small">
@@ -105,7 +105,7 @@ export function ConsentBanner({
         </p>
 
         {settings && (
-          <fieldset className="mt-4 grid gap-3 border-t border-lime-2 pt-4">
+          <fieldset className="mt-4 grid gap-3 border-t border-white/10 pt-4">
             <legend className="sr-only">{strings.settings}</legend>
             <ConsentRow
               label={strings.necessary}
@@ -133,14 +133,14 @@ export function ConsentBanner({
           {/* Accept and Reject are equally prominent (EU guidance). */}
           <button
             type="button"
-            className={`${btn} bg-steel text-lime`}
+            className={`${btn} glass-amber text-steel`}
             onClick={() => save({ analytics: true, marketing: true })}
           >
             {strings.accept}
           </button>
           <button
             type="button"
-            className={`${btn} bg-steel text-lime`}
+            className={`${btn} glass-amber text-steel`}
             onClick={() => save({ analytics: false, marketing: false })}
           >
             {strings.reject}
@@ -148,7 +148,7 @@ export function ConsentBanner({
           {settings ? (
             <button
               type="button"
-              className={`${btn} border-2 border-steel`}
+              className={`${btn} glass-chip text-lime`}
               onClick={() => save(choice)}
             >
               {strings.save}
@@ -156,7 +156,7 @@ export function ConsentBanner({
           ) : (
             <button
               type="button"
-              className={`${btn} border-2 border-steel`}
+              className={`${btn} glass-chip text-lime`}
               onClick={() => setSettings(true)}
             >
               {strings.settings}
@@ -198,9 +198,9 @@ function ConsentRow({
       <div>
         <label htmlFor={id} className="font-semibold">
           {label}
-          {note && <span className="ml-2 mono-label text-graphite">{note}</span>}
+          {note && <span className="ml-2 mono-label text-mist">{note}</span>}
         </label>
-        <p id={`${id}-text`} className="text-small text-graphite">
+        <p id={`${id}-text`} className="text-small text-mist">
           {text}
         </p>
       </div>

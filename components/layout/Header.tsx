@@ -31,7 +31,7 @@ export async function Header({
           aria-label={t('a11y.homeLink')}
           className="site-header__logo inline-flex min-h-11 items-center"
         >
-          <Logo variant="light" layout="horizontal" symbolClassName="h-8 lg:h-9" />
+          <Logo variant="dark" layout="horizontal" symbolClassName="h-8 lg:h-9" />
         </Link>
 
         <nav aria-label={t('a11y.mainNav')} className="hidden xl:block">
@@ -40,7 +40,7 @@ export async function Header({
               <li key={key}>
                 <Link
                   href={href(locale, key)}
-                  className="inline-flex min-h-11 items-center px-3 text-[0.95rem] font-medium text-steel decoration-amber decoration-2 underline-offset-[6px] hover:underline"
+                  className="inline-flex min-h-11 items-center rounded-full px-3.5 text-[0.95rem] font-medium text-lime transition-colors hover:bg-white/10"
                 >
                   {t(`nav.${key}`)}
                 </Link>
@@ -57,7 +57,7 @@ export async function Header({
           <button
             type="button"
             popoverTarget={MOBILE_NAV_ID}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-tag px-2 font-medium text-steel xl:hidden"
+            className="glass-chip inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-3 font-medium text-lime xl:hidden"
           >
             <MenuIcon />
             <span className="sr-only sm:not-sr-only">{t('a11y.menuOpen')}</span>
@@ -85,7 +85,7 @@ export async function Header({
           </button>
         </div>
         <nav aria-label={t('a11y.mainNav')} className="container-site pt-6 pb-10">
-          <ol className="divide-y divide-steel-3 border-y border-steel-3">
+          <ol className="divide-y divide-white/10 border-y border-white/10">
             {MAIN_NAV.map((key, i) => (
               <li key={key}>
                 <Link

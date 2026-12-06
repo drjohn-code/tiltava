@@ -74,13 +74,13 @@ export function legalPage(key: LegalKey) {
             <Breadcrumbs items={crumbs} label={t('breadcrumbs.label')} />
             <header className="mt-8 max-w-[72ch]">
               <h1>{doc.h1}</h1>
-              {doc.lead && <p className="mt-6 text-lg text-graphite">{doc.lead}</p>}
-              <p className="mt-6 mono-label text-graphite">
+              {doc.lead && <p className="mt-6 text-lg text-mist">{doc.lead}</p>}
+              <p className="mt-6 mono-label text-mist">
                 {t('article.updated')}:{' '}
                 <time dateTime={doc.updated}>{formatDate(doc.updated, locale)}</time>
               </p>
             </header>
-            <div className="prose mt-10 rounded-card bg-lime">
+            <div className="prose mt-10">
               <MdxContent code={doc.mdx} />
             </div>
           </article>

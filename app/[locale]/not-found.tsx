@@ -31,7 +31,7 @@ export default async function NotFound() {
         innerClassName="lg:py-32"
       >
         <h1 className="max-w-3xl">{t('404.title')}</h1>
-        <p className="mt-6 max-w-xl text-lg text-graphite">{t('404.body')}</p>
+        <p className="mt-6 max-w-xl text-lg text-mist">{t('404.body')}</p>
         <div className="mt-10 flex flex-wrap gap-3">
           <Button href={href(locale, 'home')}>{t('404.home')}</Button>
           <Button href={href(locale, 'services')} variant="secondary">

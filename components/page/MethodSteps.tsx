@@ -14,17 +14,13 @@ export function MethodSteps({
   tone?: 'light' | 'dark';
   showGet?: boolean;
 }) {
-  const card =
-    tone === 'dark'
-      ? 'border-steel-3 bg-steel-2/60 text-lime'
-      : 'border-lime-2 bg-white/60 text-steel shadow-iso';
-  const muted = tone === 'dark' ? 'text-mist' : 'text-graphite';
-  // Amber text only on dark backgrounds (§6.1).
-  const accent = tone === 'dark' ? 'text-amber' : 'text-steel';
+  void tone;
+  const muted = 'text-mist';
+  const accent = 'text-amber';
   return (
     <Hoist as="ol" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {steps.map((step, i) => (
-        <li key={step.name} className={`flex flex-col rounded-card border p-6 ${card}`}>
+        <li key={step.name} className="glass card-lift flex flex-col p-6">
           <span className={`mono-label ${accent}`}>{String(i + 1).padStart(2, '0')}</span>
           <h3 className="mt-3 text-h3">{step.name}</h3>
           <p className={`mt-3 ${muted}`}>{step.text}</p>

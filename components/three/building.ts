@@ -27,7 +27,6 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
-  MeshStandardMaterial,
   Object3D,
   PlaneGeometry,
   Quaternion,
@@ -71,10 +70,10 @@ export const HEIGHT = DOME_Y + DOME_R * DOME_STRETCH + 1.3;
 export const WIDTH = TERRACE_W;
 
 export const COLORS = {
-  chrome: '#D5DEE8',
-  satin: '#8E9CAF',
-  dark: '#26313F',
-  glass: '#4F8FC4',
+  chrome: '#EEF3F9',
+  satin: '#5E6E84',
+  dark: '#121A26',
+  glass: '#6FA8D8',
   light: '#A8D6FF',
   wire: '#8FD3FF',
   ghost: '#5FB8FF',
@@ -160,38 +159,68 @@ export function createBuilding(opts: { pointCount: number; detail: number }) {
   const v = new Vector3();
   const sv3 = new Vector3();
 
-  // ── Materials: polished and satin metal, dark metal, tinted glass ────
+  // ── Materials: mirror chrome, brushed titanium, polished dark metal,
+  //    and glass with clearcoat and an iridescent sheen (refractive on the
+  //    high tier).
+  const high = opts.detail > 1;
   const chrome = keep(
-    new MeshStandardMaterial({
+    new MeshPhysicalMaterial({
       color: COLORS.chrome,
       metalness: 1,
-      roughness: 0.14,
-      envMapIntensity: 1.7,
+      roughness: 0.05,
+      clearcoat: 1,
+      clearcoatRoughness: 0.03,
+      envMapIntensity: 1.6,
     }),
   );
   const satin = keep(
-    new MeshStandardMaterial({
+    new MeshPhysicalMaterial({
       color: COLORS.satin,
       metalness: 1,
-      roughness: 0.34,
-      envMapIntensity: 1.3,
+      roughness: 0.14,
+      clearcoat: 0.5,
+      clearcoatRoughness: 0.15,
+      envMapIntensity: 1.4,
     }),
   );
   const dark = keep(
-    new MeshStandardMaterial({ color: COLORS.dark, metalness: 0.8, roughness: 0.35 }),
+    new MeshPhysicalMaterial({
+      color: COLORS.dark,
+      metalness: 0.9,
+      roughness: 0.08,
+      clearcoat: 1,
+      envMapIntensity: 1.2,
+    }),
   );
   const glass = keep(
-    new MeshPhysicalMaterial({
-      color: COLORS.glass,
-      metalness: 0.2,
-      roughness: 0.05,
-      transparent: true,
-      opacity: 0.55,
-      envMapIntensity: 2.2,
-      clearcoat: 1,
-      side: DoubleSide,
-      depthWrite: false,
-    }),
+    new MeshPhysicalMaterial(
+      high
+        ? {
+            color: COLORS.glass,
+            metalness: 0,
+            roughness: 0.02,
+            transmission: 0.92,
+            thickness: 0.35,
+            ior: 1.45,
+            iridescence: 0.35,
+            iridescenceIOR: 1.3,
+            clearcoat: 1,
+            envMapIntensity: 2,
+            side: DoubleSide,
+          }
+        : {
+            color: COLORS.glass,
+            metalness: 0.2,
+            roughness: 0.04,
+            transparent: true,
+            opacity: 0.55,
+            iridescence: 0.3,
+            clearcoat: 1,
+            envMapIntensity: 2.2,
+            side: DoubleSide,
+            depthWrite: false,
+          },
+    ),
   );
   const ghost = keep(
     new MeshBasicMaterial({
@@ -221,6 +250,26 @@ export function createBuilding(opts: { pointCount: number; detail: number }) {
   const meshes: { mesh: Mesh | InstancedMesh; real: Material; heatY: number }[] = [];
   const flights: Flight[] = [];
   const unitBox = keep(new BoxGeometry(1, 1, 1));
+
+  /** Many small parts of one kind (windows, balusters…), each with its own flight. */
+  interface DetailItem {
+    pos: Vector3;
+    size: Vector3;
+    from: Vector3;
+    t0: number;
+    t1: number;
+    grow?: boolean;
+    rotY?: number;
+  }
+  const detailSets: { mesh: InstancedMesh; items: DetailItem[] }[] = [];
+  function details(geo: BufferGeometry, mat: Material, items: DetailItem[], heatY: number) {
+    const mesh = new InstancedMesh(geo, mat, items.length);
+    root.add(mesh);
+    meshes.push({ mesh, real: mat, heatY });
+    detailSets.push({ mesh, items });
+  }
+  const dq = new Quaternion();
+  const yAxis = new Vector3(0, 1, 0);
 
   /** A box part; its pivot sits at its base, so it can grow upwards. */
   function boxPart(
@@ -313,6 +362,28 @@ export function createBuilding(opts: { pointCount: number; detail: number }) {
   const pedMesh = new Mesh(pedGeo, chrome);
   pedMesh.position.z = -pedDepth;
   pedPivot.add(pedMesh);
+  const tympShape = new Shape();
+  tympShape.moveTo(-(CORE_W - 0.9) / 2, 0.12);
+  tympShape.lineTo((CORE_W - 0.9) / 2, 0.12);
+  tympShape.lineTo(0, PED_H - 0.22);
+  tympShape.closePath();
+  const tympanum = new Mesh(
+    keep(new ExtrudeGeometry(tympShape, { depth: 0.05, bevelEnabled: false })),
+    glass,
+  );
+  tympanum.position.z = 0.01;
+  pedPivot.add(tympanum);
+  meshes.push({ mesh: tympanum, real: glass, heatY: TERRACE_H + COL_H_PORTICO });
+  const slopeLen = Math.hypot(CORE_W / 2, PED_H) + 0.2;
+  const slopeAngle = Math.atan2(PED_H, CORE_W / 2);
+  for (const sign of [-1, 1]) {
+    const rake = new Mesh(unitBox, chrome);
+    rake.scale.set(slopeLen, 0.1, 0.3);
+    rake.position.set((sign * CORE_W) / 4, PED_H / 2 + 0.03, 0.05);
+    rake.rotation.z = -sign * slopeAngle;
+    pedPivot.add(rake);
+    meshes.push({ mesh: rake, real: chrome, heatY: TERRACE_H + COL_H_PORTICO });
+  }
   pedPivot.position.set(0, TERRACE_H + COL_H_PORTICO + ENTAB_H, PORTICO_Z1 + 0.15);
   root.add(pedPivot);
   meshes.push({ mesh: pedMesh, real: chrome, heatY: TERRACE_H + COL_H_PORTICO });
@@ -363,12 +434,189 @@ export function createBuilding(opts: { pointCount: number; detail: number }) {
       ),
     });
   }
-  const shaftGeo = keep(new CylinderGeometry(0.85, 1, 1, 14 * opts.detail));
-  shaftGeo.translate(0, 0.5, 0); // base at the origin, so it grows upwards
+  // Fluted shafts: 20 concave flutes around the circumference.
+  const fluteShape = new Shape();
+  const FLUTES = 20;
+  const STEPS = FLUTES * (high ? 8 : 4);
+  for (let i = 0; i <= STEPS; i++) {
+    const t = (i / STEPS) * Math.PI * 2;
+    const r = 1 - 0.07 * Math.abs(Math.sin((t * FLUTES) / 2));
+    if (i === 0) fluteShape.moveTo(Math.cos(t) * r, Math.sin(t) * r);
+    else fluteShape.lineTo(Math.cos(t) * r, Math.sin(t) * r);
+  }
+  const shaftGeo = keep(
+    new ExtrudeGeometry(fluteShape, { depth: 1, bevelEnabled: false, curveSegments: 1 }),
+  );
+  shaftGeo.rotateX(-Math.PI / 2); // extrude along +y: base at the origin, so it grows upwards
   const shafts = new InstancedMesh(shaftGeo, chrome, columns.length);
   const caps = new InstancedMesh(unitBox, chrome, columns.length * 2);
-  root.add(shafts, caps);
-  meshes.push({ mesh: shafts, real: chrome, heatY: 2 }, { mesh: caps, real: chrome, heatY: 2 });
+  const ringGeo = keep(new TorusGeometry(1, 0.22, 8, 28));
+  ringGeo.rotateX(Math.PI / 2);
+  const rings = new InstancedMesh(ringGeo, chrome, columns.length * 2);
+  root.add(shafts, caps, rings);
+  meshes.push(
+    { mesh: shafts, real: chrome, heatY: 2 },
+    { mesh: caps, real: chrome, heatY: 2 },
+    { mesh: rings, real: chrome, heatY: 2 },
+  );
+
+  // ── Details that gather onto the building ─────────────────────────────
+  const baseBox = keep(new BoxGeometry(1, 1, 1));
+  baseBox.translate(0, 0.5, 0);
+  const V = (x: number, y: number, z: number) => new Vector3(x, y, z);
+  const panes: DetailItem[] = [];
+  const frames: DetailItem[] = [];
+  const addWindow = (
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    t0: number,
+    side = false,
+  ) => {
+    const from = side ? V(Math.sign(x) * 2.5, 0, 0) : V(0, 0, 2.5);
+    const rotY = side ? Math.PI / 2 : 0;
+    frames.push({
+      pos: V(x, y - 0.05, z),
+      size: V(w + 0.12, h + 0.1, 0.05),
+      from,
+      t0,
+      t1: t0 + 0.1,
+      rotY,
+    });
+    panes.push({
+      pos: V(x, y, z + (side ? 0 : 0.02) + (side ? 0 : 0)),
+      size: V(w, h, 0.04),
+      from,
+      t0: t0 + 0.02,
+      t1: t0 + 0.12,
+      rotY,
+    });
+  };
+  const wingFront = -0.3 + WING_D / 2 + 0.02;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+      const x = side * (WING_X0 + 0.35 + (i + 0.5) * ((WING_X1 - WING_X0 - 0.7) / 5));
+      addWindow(x, TERRACE_H + 0.3, wingFront, 0.42, 0.72, 0.24 + i * 0.012);
+      addWindow(x, TERRACE_H + 1.3, wingFront, 0.42, 0.52, 0.27 + i * 0.012);
+    }
+    for (const z of [-1.4, 0.8]) {
+      addWindow(side * (WING_X1 + 0.02), TERRACE_H + 0.3, z, 0.42, 0.72, 0.28, true);
+      addWindow(side * (WING_X1 + 0.02), TERRACE_H + 1.3, z, 0.42, 0.52, 0.3, true);
+    }
+  }
+  for (let i = 0; i < 7; i++) {
+    const x = -(CORE_W - 0.6) / 2 + (i + 0.5) * ((CORE_W - 0.6) / 7);
+    addWindow(x, TERRACE_H + 0.35, CORE_D / 2 + 0.02, 0.36, 0.95, 0.27 + i * 0.01);
+    addWindow(x, TERRACE_H + 1.7, CORE_D / 2 + 0.02, 0.36, 0.6, 0.3 + i * 0.01);
+  }
+  details(baseBox, chrome, frames, 1.5);
+  details(baseBox, glass, panes, 1.5);
+
+  // Pilasters at the wings' corners and ends.
+  const pilasters: DetailItem[] = [];
+  for (const side of [-1, 1]) {
+    for (const x of [WING_X0 + 0.1, WING_X1 - 0.1]) {
+      pilasters.push({
+        pos: V(side * x, TERRACE_H, wingFront + 0.03),
+        size: V(0.3, WING_H, 0.12),
+        from: V(0, 0, 0),
+        t0: 0.2,
+        t1: 0.3,
+        grow: true,
+      });
+    }
+    for (const z of [-2.2, -0.3, 1.55]) {
+      pilasters.push({
+        pos: V(side * (WING_X1 + 0.04), TERRACE_H, z),
+        size: V(0.12, WING_H, 0.3),
+        from: V(0, 0, 0),
+        t0: 0.22,
+        t1: 0.32,
+        grow: true,
+      });
+    }
+  }
+  details(baseBox, satin, pilasters, 1.5);
+
+  // Dentils: a row of small blocks under each cornice.
+  const dentils: DetailItem[] = [];
+  for (const side of [-1, 1]) {
+    for (let x = WING_X0 - 0.15; x <= WING_X1 + 0.15; x += 0.17) {
+      dentils.push({
+        pos: V(side * x, TERRACE_H + WING_H - 0.1, 0.05 + (WING_D + 0.9) / 2 + 0.02),
+        size: V(0.08, 0.09, 0.08),
+        from: V(0, 0, 1.6),
+        t0: 0.4 + Math.abs(x) * 0.006,
+        t1: 0.47 + Math.abs(x) * 0.006,
+      });
+    }
+  }
+  for (let x = -(CORE_W - 0.2) / 2; x <= (CORE_W - 0.2) / 2; x += 0.17) {
+    dentils.push({
+      pos: V(x, TERRACE_H + COL_H_PORTICO - 0.1, PORTICO_Z1 + 0.17),
+      size: V(0.08, 0.09, 0.08),
+      from: V(0, 0, 1.6),
+      t0: 0.42 + Math.abs(x) * 0.008,
+      t1: 0.49 + Math.abs(x) * 0.008,
+    });
+  }
+  details(baseBox, chrome, dentils, 3);
+
+  // Balustrades along the wings' roofs: balusters drop in, rails follow.
+  const balusterGeo = keep(new CylinderGeometry(0.035, 0.055, 1, 8));
+  balusterGeo.translate(0, 0.5, 0);
+  const balusters: DetailItem[] = [];
+  const roofY = TERRACE_H + WING_H + ENTAB_H + 0.25;
+  const roofEdge = 0.05 + (WING_D + 0.6) / 2 - 0.12;
+  for (const side of [-1, 1]) {
+    for (let x = WING_X0 - 0.05; x <= WING_X1 + 0.05; x += 0.2) {
+      balusters.push({
+        pos: V(side * x, roofY + 0.05, roofEdge),
+        size: V(1, 0.26, 1),
+        from: V(0, 2.5, 0),
+        t0: 0.46 + (x - WING_X0) * 0.012,
+        t1: 0.52 + (x - WING_X0) * 0.012,
+      });
+    }
+    for (let z = -2.1; z <= roofEdge; z += 0.2) {
+      balusters.push({
+        pos: V(side * (WING_X1 + 0.1), roofY + 0.05, z),
+        size: V(1, 0.26, 1),
+        from: V(0, 2.5, 0),
+        t0: 0.5,
+        t1: 0.57,
+      });
+    }
+  }
+  details(balusterGeo, chrome, balusters, roofY);
+  const rails: DetailItem[] = [];
+  for (const side of [-1, 1]) {
+    const cx = side * ((WING_X0 + WING_X1) / 2);
+    rails.push({
+      pos: V(cx, roofY, roofEdge),
+      size: V(WING_X1 - WING_X0 + 0.3, 0.05, 0.14),
+      from: V(0, 2, 0),
+      t0: 0.45,
+      t1: 0.52,
+    });
+    rails.push({
+      pos: V(cx, roofY + 0.31, roofEdge),
+      size: V(WING_X1 - WING_X0 + 0.3, 0.06, 0.14),
+      from: V(0, 3, 0),
+      t0: 0.55,
+      t1: 0.62,
+    });
+    rails.push({
+      pos: V(side * (WING_X1 + 0.1), roofY + 0.31, (roofEdge - 2.1) / 2),
+      size: V(0.14, 0.06, roofEdge + 2.1),
+      from: V(0, 3, 0),
+      t0: 0.56,
+      t1: 0.63,
+    });
+  }
+  details(baseBox, chrome, rails, roofY);
 
   // ── Drum, attic, dome, lantern ────────────────────────────────────────
   const drum = new Group();
@@ -714,8 +962,32 @@ export function createBuilding(opts: { pointCount: number; detail: number }) {
       caps.setMatrixAt(i * 2, m);
       m.compose(sv3.set(v.x, v.y + 0.05, v.z), q, new Vector3(c.r * 3 * on, 0.1, c.r * 3 * on));
       caps.setMatrixAt(i * 2 + 1, m);
+      const ringR = c.r * 1.25;
+      m.compose(sv3.set(v.x, v.y + 0.14, v.z), q, new Vector3(ringR * on, ringR * on, ringR * on));
+      rings.setMatrixAt(i * 2, m);
+      m.compose(
+        sv3.set(v.x, v.y + h - 0.04, v.z),
+        q,
+        new Vector3(ringR * capOn, ringR * capOn, ringR * capOn),
+      );
+      rings.setMatrixAt(i * 2 + 1, m);
     });
     shafts.instanceMatrix.needsUpdate = true;
+    rings.instanceMatrix.needsUpdate = true;
+
+    for (const set of detailSets) {
+      set.items.forEach((it, i) => {
+        const k = easeOut(span(a, it.t0, it.t1));
+        const on = k > 0.001 ? 1 : 0.0001;
+        v.copy(it.pos).addScaledVector(it.from, 1 - k);
+        sv3.copy(it.size).multiplyScalar(on);
+        if (it.grow) sv3.y = Math.max(0.0001, it.size.y * k);
+        dq.setFromAxisAngle(yAxis, it.rotY ?? 0);
+        m.compose(v, dq, sv3);
+        set.mesh.setMatrixAt(i, m);
+      });
+      set.mesh.instanceMatrix.needsUpdate = true;
+    }
     caps.instanceMatrix.needsUpdate = true;
 
     for (const g of gores) {
@@ -748,6 +1020,8 @@ export function createBuilding(opts: { pointCount: number; detail: number }) {
       for (const d of disposables) d.dispose();
       shafts.dispose();
       caps.dispose();
+      rings.dispose();
+      for (const set of detailSets) set.mesh.dispose();
     },
   };
 }

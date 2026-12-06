@@ -72,9 +72,10 @@ function Defs({ uid }: { uid: string }) {
   );
 }
 
-const METAL = { top: '#C9D3DF', left: '#8E9CAF', right: '#5D6B80' };
+// The same materials as the 3D model: gunmetal walls, chrome trim, glass.
+const METAL = { top: '#9DB0C6', left: '#34445B', right: '#1F2B3D' };
 const DARK = { top: '#3A4A5E', left: '#26334A', right: '#1A2536' };
-const POLISHED = { top: '#F4F8FC', left: '#B7C3D2', right: '#7D8A9C' };
+const POLISHED = { top: '#DCE6F1', left: '#8C9CB1', right: '#4B5A70' };
 
 function Faces({
   f,
@@ -340,7 +341,13 @@ export function BuildingDrawing({
           <Faces f={centred(CW + 0.5, CD + 0.5, 0, TH + CH, ENT)} c={POLISHED} />
         </g>
         <g className="ma-el" style={{ '--i': 4 } as CSSProperties}>
-          <Cylinder r={DRUM_R + 0.4} z={DRUM_Z} h={0.45} side="#8E9CAF" top="#C9D3DF" />
+          <Cylinder
+            r={DRUM_R + 0.4}
+            z={DRUM_Z}
+            h={0.45}
+            side={`url(#${uid}-chrome)`}
+            top="#9DB0C6"
+          />
           {drumColumns(false).map((c, i) => (
             <Column key={`b${i}`} x={c.x} y={c.y} z={DRUM_Z + 0.45} h={1.7} w={2} uid={uid} />
           ))}
@@ -359,8 +366,20 @@ export function BuildingDrawing({
           {drumColumns(true).map((c, i) => (
             <Column key={`f${i}`} x={c.x} y={c.y} z={DRUM_Z + 0.45} h={1.7} w={2.2} uid={uid} />
           ))}
-          <Cylinder r={DRUM_R + 0.25} z={DRUM_TOP} h={0.25} side="#B7C3D2" top="#F4F8FC" />
-          <Cylinder r={DRUM_R} z={DRUM_TOP + 0.25} h={0.55} side="#8E9CAF" top="#C9D3DF" />
+          <Cylinder
+            r={DRUM_R + 0.25}
+            z={DRUM_TOP}
+            h={0.25}
+            side={`url(#${uid}-chrome)`}
+            top="#DCE6F1"
+          />
+          <Cylinder
+            r={DRUM_R}
+            z={DRUM_TOP + 0.25}
+            h={0.55}
+            side={`url(#${uid}-chrome)`}
+            top="#9DB0C6"
+          />
         </g>
         <g className="ma-el" style={{ '--i': 5 } as CSSProperties}>
           <Dome uid={uid} />
@@ -379,9 +398,9 @@ export function BuildingDrawing({
             f={centred(CW - 0.2, PZ1 - CD / 2 + 0.3, (CD / 2 + PZ1) / 2, TH + COLH, ENT)}
             c={POLISHED}
           />
-          <path d={ped.slopeL} fill="#B7C3D2" />
-          <path d={ped.slopeR} fill="#E8EEF5" />
-          <path d={ped.front} fill="#C9D3DF" stroke="#F4F8FC" strokeWidth="0.6" />
+          <path d={ped.slopeL} fill="#8C9CB1" />
+          <path d={ped.slopeR} fill="#DCE6F1" />
+          <path d={ped.front} fill={`url(#${uid}-glass)`} stroke="#F4F8FC" strokeWidth="0.6" />
           {porticoCols.map((x) => (
             <Column key={x} x={x} y={PZ1 - 0.2} z={TH} h={COLH} w={3.4} uid={uid} />
           ))}

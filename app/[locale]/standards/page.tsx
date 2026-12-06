@@ -52,13 +52,7 @@ export default async function StandardsPage({ params }: LocaleParams) {
         </Hoist>
       </BuildSection>
       {doc.faq && (
-        <BuildSection
-          id="faq"
-          locale={locale}
-          stage="finishes"
-          labelledBy="faq-title"
-          className="border-t border-lime-2"
-        >
+        <BuildSection id="faq" locale={locale} stage="finishes" labelledBy="faq-title">
           <div className="grid gap-10 lg:grid-cols-12">
             <Hoist as="h2" id="faq-title" cable className="lg:col-span-4">
               {t('common.faq')}

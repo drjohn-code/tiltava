@@ -1,3 +1,4 @@
+import { ConstructionField } from '@/components/art/ConstructionField';
 import { SiteLink as Link } from '@/components/ui/SiteLink';
 import { getTranslations } from 'next-intl/server';
 import { Logo } from '@/components/ui/Logo';
@@ -17,7 +18,8 @@ export async function Footer({ locale }: { locale: Locale }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-steel text-lime">
+    <footer className="site-footer relative isolate text-lime">
+      <ConstructionField seed="footer" count={10} />
       <div className="container-site grid gap-12 py-16 lg:grid-cols-12 lg:py-20">
         <div className="lg:col-span-3">
           <Logo variant="dark" layout="stacked" symbolClassName="h-16" />
@@ -90,7 +92,7 @@ export async function Footer({ locale }: { locale: Locale }) {
           </ul>
         </nav>
       </div>
-      <div className="border-t border-steel-3">
+      <div className="border-t border-white/10">
         <div className="container-site py-6">
           <p className="text-small text-mist">{t('footer.rights', { year })}</p>
         </div>

@@ -107,9 +107,9 @@ export function QuoteForm({
 
   const errorList = FIELDS.filter((f) => errors[f]);
   const input =
-    'mt-2 block min-h-11 w-full rounded-tag border border-steel/30 bg-white px-3 py-2 text-steel aria-[invalid=true]:border-error';
+    'glass-field mt-2 block min-h-11 w-full rounded-xl px-3 py-2 aria-[invalid=true]:border-error';
   const label = 'font-semibold';
-  const hint = 'mt-1 block text-small text-graphite';
+  const hint = 'mt-1 block text-small text-mist';
   const err = (f: Field) =>
     errors[f] ? (
       <span id={`${f}-error`} className="mt-1 block text-small font-semibold text-error">
@@ -118,7 +118,7 @@ export function QuoteForm({
     ) : null;
   const describe = (f: Field, extra?: string) =>
     [errors[f] ? `${f}-error` : null, extra].filter(Boolean).join(' ') || undefined;
-  const req = <span className="font-normal text-graphite"> ({s.required})</span>;
+  const req = <span className="font-normal text-mist"> ({s.required})</span>;
 
   if (status === 'sent') {
     return (
@@ -126,7 +126,7 @@ export function QuoteForm({
         ref={statusRef}
         tabIndex={-1}
         role="status"
-        className="rounded-card border-2 border-success bg-white p-6 text-lg font-semibold"
+        className="glass border-2 border-success p-6 text-lg font-semibold"
       >
         {s.success}
       </div>
@@ -160,7 +160,7 @@ export function QuoteForm({
           ref={summaryRef}
           tabIndex={-1}
           role="alert"
-          className="rounded-card border-2 border-error bg-white p-4"
+          className="glass border-2 border-error p-4"
         >
           <p className="font-semibold">{s.errSummary}</p>
           <ul className="mt-2 list-inside list-disc">
@@ -181,7 +181,7 @@ export function QuoteForm({
           ref={statusRef}
           tabIndex={-1}
           role="alert"
-          className="rounded-card border-2 border-error bg-white p-4 font-semibold"
+          className="glass border-2 border-error p-4 font-semibold"
         >
           {s.failed}
         </div>
@@ -332,7 +332,7 @@ export function QuoteForm({
             type="checkbox"
             value="yes"
             required
-            className="mt-1 size-5 shrink-0 accent-steel"
+            className="mt-1 size-5 shrink-0 accent-amber"
             aria-invalid={Boolean(errors.consent)}
             aria-describedby={describe('consent')}
           />
@@ -354,7 +354,7 @@ export function QuoteForm({
         <button
           type="submit"
           disabled={status === 'sending'}
-          className="btn-tape inline-flex min-h-11 items-center justify-center rounded-tag bg-amber px-6 py-2.5 font-semibold text-steel [--tape:var(--c-steel)] hover:bg-amber-hi disabled:opacity-70"
+          className="btn-tape glass-amber inline-flex min-h-11 items-center justify-center rounded-full px-7 py-2.5 font-semibold text-steel [--tape:var(--c-amber)] disabled:opacity-70"
         >
           {status === 'sending' ? s.sending : s.submit}
         </button>

@@ -61,7 +61,7 @@ export default async function FaqPage({ params }: LocaleParams) {
               <li key={g.title}>
                 <a
                   href={`#${anchorOf(g.title)}`}
-                  className="inline-flex min-h-11 items-center rounded-tag border border-steel/25 bg-white/60 px-4 font-medium hover:border-amber"
+                  className="glass-chip inline-flex min-h-11 items-center px-4 font-medium"
                 >
                   {g.title}
                 </a>

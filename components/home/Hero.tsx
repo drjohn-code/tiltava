@@ -1,3 +1,4 @@
+import { ConstructionField } from '@/components/art/ConstructionField';
 import { BuildingDrawing } from '@/components/art/MethodArt';
 import { HeroScene, type HeroSceneLabels } from '@/components/three/HeroScene';
 import { Button } from '@/components/ui/Button';
@@ -33,10 +34,11 @@ export function Hero({
     <section
       id="survey"
       aria-labelledby="hero-title"
-      className="relative isolate overflow-clip bg-steel text-lime"
+      className="relative isolate overflow-clip text-lime"
       data-stage="0"
     >
       <div aria-hidden="true" className="absolute inset-0 -z-10 blueprint-grid-dark" />
+      <ConstructionField seed="home-hero" count={9} />
       <div className="hero-stage container-site grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-12 lg:gap-6 lg:py-24">
         <div className="lg:col-span-6 xl:col-span-5">
           <p className="mono-label text-amber">{content.eyebrow}</p>

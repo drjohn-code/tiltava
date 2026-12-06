@@ -6,6 +6,7 @@ import { otherLocale, type Locale } from '@/lib/locales';
 import type { PageStage } from '@/lib/motion/stages';
 import { alternatesFor, type PageRef } from '@/lib/routes';
 import { Footer } from './Footer';
+import { GlassLight } from './GlassLight';
 import { Header } from './Header';
 import { LanguageSuggestBanner } from './LanguageSuggestBanner';
 
@@ -44,6 +45,7 @@ export async function SiteFrame({
       <Footer locale={locale} />
       {stages?.length ? <BuildMeter locale={locale} stages={stages} /> : null}
       {motion ? <MotionRuntime /> : null}
+      <GlassLight />
       <LanguageSuggestBanner
         pageLocale={locale}
         targetLocale={target}

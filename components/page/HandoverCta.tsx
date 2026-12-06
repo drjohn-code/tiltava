@@ -74,7 +74,7 @@ export async function HandoverCta({
                   <li key={type}>
                     <Link
                       href={quoteHref(locale, type)}
-                      className="inline-flex min-h-11 items-center rounded-tag border border-steel-3 px-4 text-lime transition-colors hover:border-amber hover:bg-steel-2"
+                      className="glass-chip inline-flex min-h-11 items-center px-4 text-lime"
                     >
                       {t(`projectTypes.${type}`)}
                     </Link>
@@ -98,7 +98,7 @@ export async function HandoverCta({
             {OFFICES.map((office) => (
               <li
                 key={office.id}
-                className="flex items-baseline justify-between gap-4 border-b border-steel-3 pb-3"
+                className="flex items-baseline justify-between gap-4 border-b border-white/10 pb-3"
               >
                 <span className="mono-label text-mist">{t(`offices.${office.id}.city`)}</span>
                 {office.telephone && (

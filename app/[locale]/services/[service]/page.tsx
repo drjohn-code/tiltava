@@ -122,7 +122,7 @@ export default async function ServicePage({ params }: Props) {
       >
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
           <Button href={quoteHref(locale)}>{t('cta.quote')}</Button>
-          <p className="mono-label text-graphite">
+          <p className="mono-label text-mist">
             {t('common.markets')}: {entry.markets.map((m) => t(`common.${m}`)).join(' · ')}
           </p>
         </div>
@@ -135,10 +135,7 @@ export default async function ServicePage({ params }: Props) {
           </Hoist>
           <Hoist as="ul" className="grid gap-3 sm:grid-cols-2 lg:col-span-8">
             {doc.included.map((item) => (
-              <li
-                key={item}
-                className="flex gap-3 rounded-card border border-lime-2 bg-white/60 p-4"
-              >
+              <li key={item} className="glass flex gap-3 p-4">
                 <span aria-hidden="true" className="mt-2 block size-2 shrink-0 bg-amber" />
                 <span>{item}</span>
               </li>
@@ -147,14 +144,7 @@ export default async function ServicePage({ params }: Props) {
         </div>
       </BuildSection>
 
-      <BuildSection
-        id="details"
-        locale={locale}
-        stage="structure"
-        density="light"
-        label={false}
-        className="border-t border-lime-2"
-      >
+      <BuildSection id="details" locale={locale} stage="structure" density="light" label={false}>
         <Hoist className="prose">
           <MdxContent code={doc.mdx} />
         </Hoist>

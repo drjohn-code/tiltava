@@ -48,7 +48,7 @@ export default function GlobalNotFound() {
             className="min-h-svh"
             innerClassName="flex min-h-svh flex-col justify-center gap-12"
           >
-            <Logo variant="light" layout="horizontal" />
+            <Logo variant="dark" layout="horizontal" />
             <div className="grid gap-12 md:grid-cols-2">
               {(['lt', 'en'] as const).map((locale) => {
                 const t = COPY[locale]['404'];
@@ -58,12 +58,12 @@ export default function GlobalNotFound() {
                     <Heading id={`nf-${locale}`} className="text-h2">
                       {t.title}
                     </Heading>
-                    <p className="mt-4 text-graphite">{t.body}</p>
+                    <p className="mt-4 text-mist">{t.body}</p>
                     <ul className="mt-6 flex flex-wrap gap-3">
                       <li>
                         <Link
                           href={href(locale, 'home')}
-                          className="btn-tape inline-flex min-h-11 items-center rounded-tag bg-amber px-5 font-semibold text-steel [--tape:var(--c-steel)]"
+                          className="btn-tape glass-amber inline-flex min-h-11 items-center rounded-full px-6 font-semibold text-steel [--tape:var(--c-amber)]"
                         >
                           {t.home}
                         </Link>
@@ -71,7 +71,7 @@ export default function GlobalNotFound() {
                       <li>
                         <Link
                           href={href(locale, 'services')}
-                          className="btn-tape inline-flex min-h-11 items-center rounded-tag border-2 border-steel px-5 font-semibold text-steel [--tape:var(--c-steel)]"
+                          className="btn-tape glass-chip inline-flex min-h-11 items-center px-6 font-semibold text-lime [--tape:var(--c-amber)]"
                         >
                           {t.services}
                         </Link>
@@ -79,7 +79,7 @@ export default function GlobalNotFound() {
                       <li>
                         <Link
                           href={href(locale, 'contact')}
-                          className="inline-flex min-h-11 items-center px-2 font-semibold text-steel underline decoration-amber decoration-2 underline-offset-4"
+                          className="inline-flex min-h-11 items-center px-2 font-semibold text-lime underline decoration-amber decoration-2 underline-offset-4"
                         >
                           {t.contact}
                         </Link>
