@@ -830,3 +830,409 @@
     }
   }
 }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Hero 3D (§7.4): the canvas fades in over the static illustration once its
+   first frame is drawn. Both are decorative.
+   ────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .hero-fallback {
+    transition: opacity 700ms ease-out;
+  }
+
+  .hero-3d {
+    position: absolute;
+    inset: -6% -4% -4%;
+    opacity: 0;
+    transition: opacity 700ms ease-out;
+    pointer-events: none;
+  }
+
+  .hero-3d__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-visual[data-3d='ready'] .hero-3d {
+    opacity: 1;
+  }
+
+  .hero-visual[data-3d='ready'] .hero-fallback {
+    opacity: 0;
+  }
+
+  .hero-3d__hud {
+    position: absolute;
+    left: 4%;
+    bottom: 2%;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    color: var(--c-mist);
+  }
+
+  .hero-3d__hud li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0.45;
+    transition:
+      opacity 300ms,
+      color 300ms;
+  }
+
+  .hero-3d__hud li[data-state='active'] {
+    opacity: 1;
+    color: var(--c-lime);
+  }
+
+  .hero-3d__hud li[data-state='done'] {
+    opacity: 0.8;
+  }
+
+  .hero-3d__dot {
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--c-amber);
+  }
+
+  .hero-3d__hud li[data-state='active'] .hero-3d__dot,
+  .hero-3d__hud li[data-state='done'] .hero-3d__dot {
+    background: var(--c-amber);
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Section illustrations (components/art). Each one's final state is the
+   default; the pre-animation state applies only under `.js-motion`, so
+   without JavaScript or with reduced motion everything shows, finished.
+   ────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  /* ── How we build: one building through six stages ─────────────────── */
+  .method-art__label {
+    margin-bottom: 0.75rem;
+    color: var(--c-mist);
+  }
+
+  .method-art__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* The section is pinned on desktop: the drawing must fit the screen. */
+    max-height: min(64svh, 600px);
+  }
+
+  /* Desktop, while the stages play: only the active stage's description
+     shows, so the pinned section fits the screen. The text stays in the
+     HTML; without motion every description shows. */
+  @media (min-width: 64rem) {
+    .js-motion .method-list__item:not([data-art-active], [aria-current]) .method-list__text {
+      display: none;
+    }
+  }
+
+  .method-art .ma-layer {
+    opacity: 0;
+    transition: opacity 600ms ease;
+  }
+
+  .ma-wire-line {
+    fill: none;
+    stroke: var(--c-line);
+    stroke-width: 1.2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1s ease calc(var(--i) * 45ms);
+  }
+
+  .ma-clash-ring {
+    fill: none;
+    stroke: var(--c-amber);
+    stroke-width: 1.5;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .ma-el {
+    opacity: 0;
+    transform: translateY(-14px);
+    transition:
+      opacity 450ms ease calc(var(--i) * 170ms),
+      transform 550ms cubic-bezier(0.3, 1.35, 0.5, 1) calc(var(--i) * 170ms);
+  }
+
+  .ma-window {
+    fill: var(--c-steel-2);
+    transition: fill 350ms ease calc(var(--i) * 55ms);
+  }
+
+  .ma-bar {
+    fill: var(--c-steel-3);
+    transform-box: fill-box;
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition:
+      transform 600ms ease calc(var(--i) * 90ms),
+      fill 300ms ease;
+  }
+
+  .ma-tag-text {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .method-art[data-step='0'] .ma-scan {
+    opacity: 1;
+  }
+  .method-art[data-step='1'] .ma-scan {
+    opacity: 0.3;
+  }
+  .method-art:is([data-step='1'], [data-step='2'], [data-step='3']) .ma-wire {
+    opacity: 1;
+  }
+  .method-art:is([data-step='4'], [data-step='5']) .ma-wire {
+    opacity: 0.2;
+  }
+  .method-art:not([data-step='0']) .ma-wire-line {
+    stroke-dashoffset: 0;
+  }
+  .method-art[data-step='1'] .ma-clash {
+    opacity: 1;
+  }
+  .method-art[data-step='1'] .ma-clash-ring {
+    animation: art-pulse 1.2s ease-out infinite;
+  }
+  .method-art[data-step='2'] .ma-heat {
+    opacity: 1;
+  }
+  .method-art:is([data-step='3'], [data-step='4'], [data-step='5']) :is(.ma-gantt, .ma-solid) {
+    opacity: 1;
+  }
+  .method-art:is([data-step='3'], [data-step='4'], [data-step='5']) .ma-el {
+    opacity: 1;
+    transform: none;
+  }
+  .method-art:is([data-step='3'], [data-step='4'], [data-step='5']) .ma-bar {
+    transform: scaleX(1);
+  }
+  .method-art[data-step='0'] .ma-bar:nth-of-type(1),
+  .method-art[data-step='1'] .ma-bar:nth-of-type(2),
+  .method-art[data-step='2'] .ma-bar:nth-of-type(3),
+  .method-art[data-step='3'] .ma-bar:nth-of-type(4),
+  .method-art[data-step='4'] .ma-bar:nth-of-type(5),
+  .method-art[data-step='5'] .ma-bar:nth-of-type(6) {
+    fill: var(--c-amber);
+  }
+  .method-art[data-step='4'] .ma-scaffold {
+    opacity: 1;
+  }
+  .method-art[data-step='5'] .ma-tag {
+    opacity: 1;
+  }
+  .method-art[data-step='5'] .ma-window {
+    fill: var(--c-amber-hi);
+  }
+
+  /* The steps list beside it: the active stage is marked with an amber rule. */
+  .method-list__item {
+    border-left: 2px solid transparent;
+    transition:
+      border-color 300ms ease,
+      color 300ms ease;
+  }
+
+  .method-list__item:is([data-art-active], [aria-current]) {
+    border-left-color: var(--c-amber);
+  }
+
+  .method-list__item:is([data-art-active], [aria-current]) .method-list__name {
+    color: var(--c-lime);
+  }
+
+  /* ── Materials: the wall separates into its layers ─────────────────── */
+  .wall-art .wall-layer {
+    transform: translate(var(--dx), var(--dy));
+    transition:
+      transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--o) * 110ms),
+      opacity 250ms ease;
+  }
+
+  .wall-label {
+    transition: opacity 400ms ease calc(var(--o) * 110ms + 650ms);
+  }
+
+  .wall-label__text {
+    font-family: var(--font-mono);
+    font-size: 7px;
+    font-weight: 600;
+    fill: var(--c-lime);
+  }
+
+  .js-motion .wall-art:not([data-inview]) .wall-layer {
+    transform: none;
+  }
+
+  .js-motion .wall-art:not([data-inview]) .wall-label {
+    opacity: 0;
+  }
+
+  .wall-scope:has(li[data-layer]:hover) .wall-layer {
+    opacity: 0.35;
+  }
+
+  .wall-scope:has(li[data-layer='0']:hover) .wall-layer[data-layer='0'],
+  .wall-scope:has(li[data-layer='1']:hover) .wall-layer[data-layer='1'],
+  .wall-scope:has(li[data-layer='2']:hover) .wall-layer[data-layer='2'],
+  .wall-scope:has(li[data-layer='3']:hover) .wall-layer[data-layer='3'],
+  .wall-scope:has(li[data-layer='4']:hover) .wall-layer[data-layer='4'] {
+    opacity: 1;
+  }
+
+  /* ── Technology: services draw themselves through the building ─────── */
+  .sys-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .sys-node__ring {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .js-motion .systems-art:not([data-inview]) :is(.sys-line, .sys-node) {
+    opacity: 0;
+  }
+
+  .js-motion .systems-art[data-inview] .sys-line {
+    animation: art-draw 900ms ease-out var(--d) both;
+  }
+
+  .js-motion .systems-art[data-inview] .sys-node {
+    animation: art-fade-in 300ms ease-out var(--d) both;
+  }
+
+  .js-motion .systems-art[data-inview] .sys-node__ring {
+    animation: art-pulse 1.3s ease-out var(--d) 2 both;
+  }
+
+  /* ── Handover: windows light up, the amber block lands ─────────────── */
+  .facade-window {
+    fill: var(--c-amber-hi);
+  }
+
+  .js-motion .facade-art:not([data-inview]) .facade-window {
+    fill: var(--c-steel-2);
+  }
+
+  .js-motion .facade-art[data-inview] .facade-window {
+    animation: art-window-on 400ms ease-out calc(var(--i) * 70ms + 300ms) both;
+  }
+
+  .js-motion .facade-art:not([data-inview]) .facade-block {
+    opacity: 0;
+  }
+
+  .js-motion .facade-art[data-inview] .facade-block {
+    animation: art-block-drop 750ms cubic-bezier(0.3, 1.5, 0.5, 1) 2s both;
+  }
+
+  /* ── Category icons: their blocks drop in once the section is built ── */
+  .js-motion .build-section:not([data-build-state='done']) .iso-icon > g {
+    opacity: 0;
+  }
+
+  .js-motion .build-section[data-build-state='done'] .iso-icon > g {
+    animation: art-iso-drop 520ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+
+  .iso-icon > g:nth-of-type(2) {
+    animation-delay: 90ms !important;
+  }
+  .iso-icon > g:nth-of-type(3) {
+    animation-delay: 180ms !important;
+  }
+  .iso-icon > g:nth-of-type(4) {
+    animation-delay: 270ms !important;
+  }
+  .iso-icon > g:nth-of-type(5) {
+    animation-delay: 360ms !important;
+  }
+
+  @keyframes art-pulse {
+    from {
+      transform: scale(0.6);
+      opacity: 1;
+    }
+    to {
+      transform: scale(1.9);
+      opacity: 0;
+    }
+  }
+
+  @keyframes art-draw {
+    from {
+      opacity: 1;
+      stroke-dashoffset: 1;
+    }
+    to {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes art-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes art-window-on {
+    from {
+      fill: var(--c-steel-2);
+    }
+    to {
+      fill: var(--c-amber-hi);
+    }
+  }
+
+  @keyframes art-block-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-60px);
+    }
+    40% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes art-iso-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .method-art *,
+    .wall-art *,
+    .systems-art *,
+    .facade-art * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}

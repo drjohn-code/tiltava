@@ -15,6 +15,7 @@ export function LayerStack({ layers }: { layers: readonly Layer[] }) {
       {layers.map((layer, i) => (
         <li
           key={layer.name}
+          data-layer={i}
           className="grid grid-cols-[auto_1fr] items-start gap-4 rounded-card border border-lime-2 bg-white/60 p-4 sm:p-5"
         >
           <span

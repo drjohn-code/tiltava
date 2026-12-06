@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { MethodArt } from '@/components/art/MethodArt';
+import { SystemsArt } from '@/components/art/SystemsArt';
+import { WallArt } from '@/components/art/WallArt';
 import { BuildSection } from '@/components/build/BuildSection';
 import { Hoist } from '@/components/build/Hoist';
 import { Hero } from '@/components/home/Hero';
@@ -8,7 +11,6 @@ import { SiteFrame } from '@/components/layout/SiteFrame';
 import { OfficeCard } from '@/components/offices/OfficeCard';
 import { HandoverCta } from '@/components/page/HandoverCta';
 import { LayerStack } from '@/components/page/LayerStack';
-import { MethodSteps } from '@/components/page/MethodSteps';
 import { StatBand } from '@/components/page/StatBand';
 import { CategoryCard } from '@/components/services/CategoryCard';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -78,7 +80,17 @@ export default async function HomePage({ params }: Props) {
           faqPage(url, home.faq.items),
         )}
       />
-      <Hero content={home.hero} quoteHref={href(locale, 'contact')} methodHref={METHOD_ANCHOR} />
+      <Hero
+        content={home.hero}
+        quoteHref={href(locale, 'contact')}
+        methodHref={METHOD_ANCHOR}
+        sceneLabels={{
+          scan: t.raw('hero3d.scan') as string,
+          structure: t('hero3d.structure'),
+          logo: t('hero3d.logo'),
+          idle: t('hero3d.idle'),
+        }}
+      />
 
       {/* 15 % · Foundation: what we build */}
       <BuildSection id="services" locale={locale} stage="foundation" labelledBy="services-title">
@@ -110,24 +122,43 @@ export default async function HomePage({ params }: Props) {
         locale={locale}
         stage="structure"
         tone="dark"
+        mode="scrub"
+        steps={steps.length}
+        pin={3}
         labelledBy="method-title"
+        innerClassName="lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:py-12"
       >
-        <div className="max-w-3xl">
-          <Hoist as="h2" id="method-title" cable>
-            {home.method.h2}
-          </Hoist>
-          <Hoist as="p" className="mt-5 text-lg text-mist">
-            {home.method.intro}
-          </Hoist>
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-5">
+            <Hoist as="h2" id="method-title" cable>
+              {home.method.h2}
+            </Hoist>
+            <Hoist as="p" className="mt-4 text-mist">
+              {home.method.intro}
+            </Hoist>
+            <Hoist as="ol" className="mt-6 grid gap-1">
+              {steps.map((step, i) => (
+                <li key={step.name} data-build-step="" className="method-list__item py-1.5 pl-4">
+                  <p className="flex items-baseline gap-3">
+                    <span className="mono-label text-amber">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="method-list__name font-semibold text-mist">{step.name}</span>
+                  </p>
+                  <p className="method-list__text mt-0.5 text-small text-mist">{step.text}</p>
+                </li>
+              ))}
+            </Hoist>
+          </div>
+          <div className="lg:col-span-7 lg:self-center">
+            <Hoist>
+              <MethodArt names={steps.map((s) => s.name)} tag={t('art.asBuilt')} />
+            </Hoist>
+            <Hoist className="mt-6">
+              <Button href={href(locale, 'technology')} variant="secondary" tone="dark">
+                {home.method.cta}
+              </Button>
+            </Hoist>
+          </div>
         </div>
-        <div className="mt-12">
-          <MethodSteps steps={steps} getLabel={t('method.getLabel')} />
-        </div>
-        <Hoist className="mt-10">
-          <Button href={href(locale, 'technology')} variant="secondary" tone="dark">
-            {home.method.cta}
-          </Button>
-        </Hoist>
       </BuildSection>
 
       {/* 55 % · Envelope: materials, layer by layer */}
@@ -152,7 +183,10 @@ export default async function HomePage({ params }: Props) {
               </Button>
             </Hoist>
           </div>
-          <div className="lg:col-span-7">
+          <div className="wall-scope grid gap-8 lg:col-span-7">
+            <Hoist>
+              <WallArt />
+            </Hoist>
             <LayerStack layers={layers} />
           </div>
         </div>
@@ -167,22 +201,29 @@ export default async function HomePage({ params }: Props) {
         density="light"
         labelledBy="technology-title"
       >
-        <div className="max-w-3xl">
-          <Hoist as="h2" id="technology-title" cable>
-            {home.technology.h2}
-          </Hoist>
-          <Hoist as="p" className="mt-5 text-lg text-mist">
-            {home.technology.body}
+        <div className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <Hoist as="h2" id="technology-title" cable>
+              {home.technology.h2}
+            </Hoist>
+            <Hoist as="p" className="mt-5 text-lg text-mist">
+              {home.technology.body}
+            </Hoist>
+            <Hoist className="mt-8">
+              <Button href={href(locale, 'technology')} variant="secondary" tone="dark">
+                {home.technology.cta}
+              </Button>
+            </Hoist>
+          </div>
+          <Hoist className="lg:col-span-6">
+            <SystemsArt
+              legend={{ water: t('art.water'), air: t('art.air'), power: t('art.power') }}
+            />
           </Hoist>
         </div>
         <div className="mt-12">
           <StatBand stats={home.technology.stats} />
         </div>
-        <Hoist className="mt-10">
-          <Button href={href(locale, 'technology')} variant="secondary" tone="dark">
-            {home.technology.cta}
-          </Button>
-        </Hoist>
       </BuildSection>
 
       {/* 85 % · Finishes: where we build */}

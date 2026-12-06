@@ -34,6 +34,7 @@ describe('static routes', () => {
       guides: ['/lt/patarimai', '/en/guides'],
       costEstimator: ['/lt/kainos-skaiciuokle', '/en/cost-estimator'],
       faq: ['/lt/duk', '/en/faq'],
+      standards: ['/lt/standartai', '/en/standards'],
       contact: ['/lt/kontaktai', '/en/contact'],
       privacy: ['/lt/privatumas', '/en/privacy'],
       cookies: ['/lt/slapukai', '/en/cookies'],
@@ -55,6 +56,7 @@ describe('static routes', () => {
       'materials',
       'privacy',
       'services',
+      'standards',
       'technology',
       'terms',
     ]);
@@ -68,9 +70,9 @@ describe('static routes', () => {
 });
 
 describe('service catalogue', () => {
-  it('has the 24 services of §8.4 with unique ids', () => {
-    expect(SERVICES).toHaveLength(24);
-    expect(new Set(SERVICES.map((s) => s.id)).size).toBe(24);
+  it('has the 24 services of §8.4 plus 8 from the keyword research, with unique ids', () => {
+    expect(SERVICES).toHaveLength(32);
+    expect(new Set(SERVICES.map((s) => s.id)).size).toBe(32);
   });
 
   it('uses unique, plain-ASCII slugs per locale', () => {

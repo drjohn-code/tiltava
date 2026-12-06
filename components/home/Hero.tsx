@@ -1,4 +1,5 @@
 import { HeroFallback } from '@/components/iso/HeroFallback';
+import { HeroScene, type HeroSceneLabels } from '@/components/three/HeroScene';
 import { Button } from '@/components/ui/Button';
 import { Confirmable } from '@/components/ui/Confirmable';
 
@@ -8,22 +9,25 @@ export interface HeroContent {
   lead: string;
   ctaPrimary: string;
   ctaSecondary: string;
-  trust: string[];
+  trust?: string[];
 }
 
 /**
  * Hero, "Site survey, 0 %" (§7.4). The text column is server-rendered and is
  * the LCP element; nothing animates it in. The visual on the right is the
- * static fallback until <HeroSite /> (3D) lands in Phase 3.
+ * static illustration, which <HeroScene /> replaces with the 3D build-up when
+ * the device can run it.
  */
 export function Hero({
   content,
   quoteHref,
   methodHref,
+  sceneLabels,
 }: {
   content: HeroContent;
   quoteHref: string;
   methodHref: string;
+  sceneLabels: HeroSceneLabels;
 }) {
   return (
     <section
@@ -48,19 +52,22 @@ export function Hero({
               {content.ctaSecondary}
             </Button>
           </div>
-          <ul className="mt-8 flex flex-wrap gap-x-3 gap-y-2 mono-label text-mist">
-            {content.trust.map((item, i) => (
-              <li key={item} className="flex items-center gap-3">
-                {i > 0 && <span aria-hidden="true">·</span>}
-                <span>
-                  <Confirmable text={item} />
-                </span>
-              </li>
-            ))}
-          </ul>
+          {content.trust?.length ? (
+            <ul className="mt-8 flex flex-wrap gap-x-3 gap-y-2 mono-label text-mist">
+              {content.trust.map((item, i) => (
+                <li key={item} className="flex items-center gap-3">
+                  {i > 0 && <span aria-hidden="true">·</span>}
+                  <span>
+                    <Confirmable text={item} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
-        <div className="mx-auto w-full max-w-md lg:col-span-6 lg:max-w-none xl:col-span-7">
-          <HeroFallback className="h-auto w-full" />
+        <div className="hero-visual relative mx-auto w-full max-w-md lg:col-span-6 lg:max-w-none xl:col-span-7">
+          <HeroFallback className="hero-fallback h-auto w-full" />
+          <HeroScene labels={sceneLabels} />
         </div>
       </div>
     </section>

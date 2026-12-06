@@ -1,3 +1,4 @@
+import { WallArt } from '@/components/art/WallArt';
 import { BuildSection } from '@/components/build/BuildSection';
 import { Hoist } from '@/components/build/Hoist';
 import { SiteFrame } from '@/components/layout/SiteFrame';
@@ -53,11 +54,16 @@ export default async function MaterialsPage({ params }: LocaleParams) {
         density="dense"
         labelledBy="layers-title"
       >
-        <div className="grid gap-10 lg:grid-cols-12">
-          <Hoist as="h2" id="layers-title" cable className="lg:col-span-4">
-            {layersTitle}
-          </Hoist>
-          <div className="lg:col-span-8">
+        <div className="wall-scope grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <Hoist as="h2" id="layers-title" cable>
+              {layersTitle}
+            </Hoist>
+            <Hoist className="mt-8">
+              <WallArt />
+            </Hoist>
+          </div>
+          <div className="lg:col-span-7">
             <LayerStack layers={layers} />
           </div>
         </div>
