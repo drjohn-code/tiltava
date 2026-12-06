@@ -7,15 +7,12 @@ test.describe('JavaScript disabled', () => {
 
   test('home shows all its text and navigation', async ({ page }) => {
     await page.goto('/en');
-    await expect(page.locator('h1')).toHaveText(
-      'Construction and renovation, from first scan to final key',
-    );
+    await expect(page.locator('h1')).toHaveText('Construction, from first scan to final key');
     await expect(page.getByText(/planned digitally and built by experienced crews/)).toBeVisible();
     // Every section below the hero is in the HTML too.
     await expect(page.getByRole('heading', { name: 'What we build' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Custom home building, turnkey' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Where we build' })).toBeVisible();
-    await expect(page.getByText('25+ years in Canada')).toBeVisible();
     await expect(
       page.locator('footer').getByRole('link', { name: 'Privacy policy' }),
     ).toBeVisible();

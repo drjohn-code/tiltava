@@ -22,7 +22,6 @@ export async function Footer({ locale }: { locale: Locale }) {
         <div className="lg:col-span-3">
           <Logo variant="dark" layout="stacked" symbolClassName="h-16" />
           <p className="mt-6 max-w-xs text-mist">{t('footer.tagline')}</p>
-          <p className="mt-4 max-w-xs mono-label text-mist">{t('footer.markets')}</p>
         </div>
 
         <section aria-labelledby="footer-offices" className="lg:col-span-4">

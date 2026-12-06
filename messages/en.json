@@ -16,6 +16,7 @@
     "guides": "Guides",
     "contact": "Contact",
     "faq": "FAQ",
+    "standards": "Standards & warranties",
     "privacy": "Privacy policy",
     "cookies": "Cookie policy",
     "terms": "Terms",
@@ -60,7 +61,6 @@
     "cookieSettings": "Cookie settings",
     "siteHeading": "Site",
     "legalHeading": "Legal",
-    "markets": "Greater Vancouver and Greater Toronto, Canada · Lithuania",
     "officesHeading": "Offices"
   },
   "consent": {
@@ -206,5 +206,11 @@
     "errSummary": "Please check the highlighted fields.",
     "success": "Thank you, we've received your request. A project manager will contact you.",
     "failed": "We couldn't send your request online just now. Please call the office nearest to you."
+  },
+  "hero3d": {
+    "scan": "Laser scan · {points} points",
+    "structure": "Structure · 3 storeys",
+    "logo": "Assembly · 5 blocks",
+    "idle": "Model ready"
   }
 }

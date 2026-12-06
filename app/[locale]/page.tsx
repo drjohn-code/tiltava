@@ -78,7 +78,17 @@ export default async function HomePage({ params }: Props) {
           faqPage(url, home.faq.items),
         )}
       />
-      <Hero content={home.hero} quoteHref={href(locale, 'contact')} methodHref={METHOD_ANCHOR} />
+      <Hero
+        content={home.hero}
+        quoteHref={href(locale, 'contact')}
+        methodHref={METHOD_ANCHOR}
+        sceneLabels={{
+          scan: t.raw('hero3d.scan') as string,
+          structure: t('hero3d.structure'),
+          logo: t('hero3d.logo'),
+          idle: t('hero3d.idle'),
+        }}
+      />
 
       {/* 15 % · Foundation: what we build */}
       <BuildSection id="services" locale={locale} stage="foundation" labelledBy="services-title">

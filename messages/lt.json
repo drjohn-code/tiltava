@@ -16,6 +16,7 @@
     "guides": "Patarimai",
     "contact": "Kontaktai",
     "faq": "DUK",
+    "standards": "Standartai ir garantijos",
     "privacy": "Privatumo politika",
     "cookies": "Slapukų politika",
     "terms": "Sąlygos",
@@ -60,7 +61,6 @@
     "cookieSettings": "Slapukų nustatymai",
     "siteHeading": "Svetainė",
     "legalHeading": "Teisinė informacija",
-    "markets": "Didžiojo Vankuverio ir Didžiojo Toronto regionai Kanadoje · Lietuva",
     "officesHeading": "Biurai"
   },
   "consent": {
@@ -206,5 +206,11 @@
     "errSummary": "Patikrinkite pažymėtus laukus.",
     "success": "Ačiū, gavome jūsų užklausą. Projektų vadovas susisieks su jumis.",
     "failed": "Šiuo metu užklausos internetu išsiųsti nepavyko. Paskambinkite į artimiausią biurą."
+  },
+  "hero3d": {
+    "scan": "Lazerinis skenavimas · {points} taškų",
+    "structure": "Konstrukcija · 3 aukštai",
+    "logo": "Surinkimas · 5 blokai",
+    "idle": "Modelis paruoštas"
   }
 }
