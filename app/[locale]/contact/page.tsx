@@ -79,7 +79,6 @@ export default async function ContactPage({ params }: LocaleParams) {
         id="quote-form"
         locale={locale}
         stage="handover"
-        hoist={false}
         innerClassName="grid gap-12 lg:grid-cols-12"
       >
         <div className="lg:col-span-7">
