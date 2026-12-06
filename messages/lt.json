@@ -212,5 +212,11 @@
     "structure": "Konstrukcija · 3 aukštai",
     "logo": "Surinkimas · 5 blokai",
     "idle": "Modelis paruoštas"
+  },
+  "art": {
+    "water": "Vanduo",
+    "air": "Vėdinimas",
+    "power": "Elektra",
+    "asBuilt": "PERDUOTA · 100 %"
   }
 }

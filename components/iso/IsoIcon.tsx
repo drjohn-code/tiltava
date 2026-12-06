@@ -177,7 +177,7 @@ export function IsoIcon({ category, className }: { category: CategoryId; classNa
   return (
     <svg
       viewBox="-50 -48 100 103"
-      className={className}
+      className={`iso-icon ${className ?? ''}`}
       aria-hidden="true"
       focusable="false"
       xmlns="http://www.w3.org/2000/svg"

@@ -212,5 +212,11 @@
     "structure": "Structure · 3 storeys",
     "logo": "Assembly · 5 blocks",
     "idle": "Model ready"
+  },
+  "art": {
+    "water": "Water",
+    "air": "Ventilation",
+    "power": "Power",
+    "asBuilt": "AS-BUILT · 100 %"
   }
 }

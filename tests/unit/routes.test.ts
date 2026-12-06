@@ -70,9 +70,9 @@ describe('static routes', () => {
 });
 
 describe('service catalogue', () => {
-  it('has the 24 services of §8.4 plus 7 from the keyword research, with unique ids', () => {
-    expect(SERVICES).toHaveLength(31);
-    expect(new Set(SERVICES.map((s) => s.id)).size).toBe(31);
+  it('has the 24 services of §8.4 plus 8 from the keyword research, with unique ids', () => {
+    expect(SERVICES).toHaveLength(32);
+    expect(new Set(SERVICES.map((s) => s.id)).size).toBe(32);
   });
 
   it('uses unique, plain-ASCII slugs per locale', () => {

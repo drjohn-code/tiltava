@@ -89,7 +89,10 @@ export function HeroScene({ labels }: { labels: HeroSceneLabels }) {
               data-state={i < activeIndex ? 'done' : i === activeIndex ? 'active' : 'todo'}
             >
               <span className="hero-3d__dot" />
-              {labels[step].replace('{points}', hud.points.toLocaleString())}
+              {labels[step].replace(
+                '{points}',
+                hud.points.toLocaleString(document.documentElement.lang || undefined),
+              )}
             </li>
           ))}
           <li data-state={activeIndex >= 3 ? 'active' : 'todo'}>

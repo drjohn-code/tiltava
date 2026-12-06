@@ -74,6 +74,7 @@ export const SERVICES: readonly ServiceEntry[] = [
   s('structural-alterations', 'laikanciuju-sienu-perplanavimas', ['CA', 'LT'], 'home'),
   s('basement-suites', null, ['CA'], 'home'),
   s('decks-outdoor-structures', 'terasos-ir-pavesines', ['CA', 'LT'], 'home'),
+  s('balconies', 'balkonu-irengimas-ir-stiklinimas', ['CA', 'LT'], 'home'),
   s('building-systems', 'sildymo-vedinimo-ir-vandentiekio-sistemos', ['CA', 'LT'], 'envelope'),
   s('concrete-steel-works', 'betonavimo-ir-metalo-konstrukciju-darbai', ['CA', 'LT'], 'commercial'),
 ];
