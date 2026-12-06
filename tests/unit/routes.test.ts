@@ -5,6 +5,7 @@ import {
   alternatesFor,
   href,
   isLive,
+  isLivePath,
   liveStaticKeys,
   localizedPath,
   nextIntlPathnames,
@@ -119,5 +120,15 @@ describe('next-intl pathnames', () => {
       en: '/services/[service]',
     });
     expect(Object.keys(pathnames)).toHaveLength(Object.keys(STATIC_ROUTES).length + 5);
+  });
+});
+
+describe('isLivePath', () => {
+  it('knows which pages are built', () => {
+    expect(isLivePath('/lt')).toBe(true);
+    expect(isLivePath('/en/privacy')).toBe(true);
+    expect(isLivePath('/lt/privatumas#teises')).toBe(true);
+    expect(isLivePath('/lt/kontaktai')).toBe(false);
+    expect(isLivePath('/en/services/new-homes')).toBe(false);
   });
 });

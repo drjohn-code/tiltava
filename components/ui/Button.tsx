@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { SiteLink as Link } from '@/components/ui/SiteLink';
 import type { ReactNode } from 'react';
 
 type Variant = 'primary' | 'secondary' | 'ghost';
@@ -37,8 +37,16 @@ export function Button({
   tone?: Tone;
   className?: string;
 }) {
-  const cls = `${base} ${variants[variant][tone]} ${className}`;
-  if (href.startsWith('#')) {
+  // Primary and secondary buttons get the measuring-tape hover (§7.10);
+  // the ghost variant is already underlined.
+  const tape =
+    variant === 'ghost'
+      ? ''
+      : `btn-tape ${tone === 'dark' ? '[--tape:var(--c-amber)]' : '[--tape:var(--c-steel)]'}`;
+  const cls = `${base} ${tape} ${variants[variant][tone]} ${className}`;
+  // In-page anchors and query changes are plain links (a query change must
+  // reload the page so the motion boot script runs again).
+  if (href.startsWith('#') || href.startsWith('?')) {
     return (
       <a href={href} className={cls}>
         {children}

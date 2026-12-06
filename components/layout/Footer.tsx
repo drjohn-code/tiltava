@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { SiteLink as Link } from '@/components/ui/SiteLink';
 import { getTranslations } from 'next-intl/server';
 import { Logo } from '@/components/ui/Logo';
 import type { Locale } from '@/lib/locales';
