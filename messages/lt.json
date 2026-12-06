@@ -1,4 +1,12 @@
 {
+  "404": {
+    "title": "Šis puslapis dar nepastatytas.",
+    "body": "Adresas galėjo pasikeisti. Grįžkite į pradžią arba parašykite mums.",
+    "home": "Į pradžią",
+    "services": "Paslaugos",
+    "contact": "Parašykite mums",
+    "metaTitle": "Puslapis nerastas | Tiltava"
+  },
   "nav": {
     "services": "Paslaugos",
     "projects": "Projektai",
@@ -29,7 +37,18 @@
     "close": "Uždaryti pasiūlymą"
   },
   "meter": {
-    "label": "Statybos eiga"
+    "label": "Statybos eiga",
+    "nav": "Statybos etapai"
+  },
+  "stages": {
+    "prefix": "Etapas",
+    "survey": "Tyrimai",
+    "foundation": "Pamatai",
+    "structure": "Konstrukcijos",
+    "envelope": "Atitvaros",
+    "systems": "Inžinerinės sistemos",
+    "finishes": "Apdaila",
+    "handover": "Perdavimas"
   },
   "footer": {
     "tagline": "Išmaniau suprojektuota. Tvirčiau pastatyta.",
@@ -57,14 +76,6 @@
     "analyticsText": "Padeda suprasti, kaip lankytojai naudojasi svetaine, kad galėtume ją tobulinti.",
     "marketing": "Rinkodaros",
     "marketingText": "Leidžia įvertinti, kaip veikia mūsų reklama."
-  },
-  "404": {
-    "title": "Šis puslapis dar nepastatytas.",
-    "body": "Adresas galėjo pasikeisti. Grįžkite į pradžią arba parašykite mums.",
-    "home": "Į pradžią",
-    "services": "Paslaugos",
-    "contact": "Parašykite mums",
-    "metaTitle": "Puslapis nerastas | Tiltava"
   },
   "breadcrumbs": {
     "home": "Pradžia",

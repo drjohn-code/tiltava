@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ConsentBanner } from '@/components/layout/ConsentBanner';
 import { routing } from '@/i18n/routing';
 import { fontVariables } from '@/lib/fonts';
+import { MOTION_BOOT_SCRIPT } from '@/lib/motion/boot';
 import { href } from '@/lib/routes';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import '../globals.css';
@@ -46,7 +47,11 @@ export default async function LocaleLayout({
   const t = await getTranslations({ locale });
 
   return (
-    <html lang={locale} className={fontVariables}>
+    // The boot script adds motion classes to <html> before hydration.
+    <html lang={locale} className={fontVariables} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT_SCRIPT }} />
+      </head>
       <body>
         <a href="#main" className="skip-link">
           {t('a11y.skip')}

@@ -25,3 +25,6 @@ coverage/
 .DS_Store
 *.pem
 .vercel
+
+# generated at build time (scripts/copy-gpu-benchmarks.mjs)
+public/gpu-benchmarks/

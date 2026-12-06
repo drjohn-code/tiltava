@@ -241,3 +241,22 @@ export const FOOTER_NAV = [
 ] as const satisfies readonly StaticKey[];
 
 export const LEGAL_NAV = ['privacy', 'cookies', 'terms'] as const satisfies readonly StaticKey[];
+
+let livePaths: Set<string> | null = null;
+
+/**
+ * Whether a site path (with locale prefix) points at a page that is built.
+ * Links to planned pages are not prefetched: they 404 until their phase.
+ */
+export function isLivePath(path: string): boolean {
+  const clean = path.split(/[?#]/)[0] ?? path;
+  livePaths ??= new Set(liveStaticKeys().flatMap((k) => locales.map((l) => href(l, k))));
+  if (livePaths.has(clean)) return true;
+  for (const key of LIVE_DYNAMIC) {
+    for (const locale of locales) {
+      const base = prefixed(locale, DYNAMIC_ROUTES[key].paths[locale].split('/[')[0]!);
+      if (clean.startsWith(`${base}/`)) return true;
+    }
+  }
+  return false;
+}
