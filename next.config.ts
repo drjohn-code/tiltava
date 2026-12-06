@@ -16,6 +16,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: {
+    // app/[locale]/layout.tsx is the root layout (it sets <html lang>), so
+    // addresses outside /lt and /en get app/global-not-found.tsx.
+    globalNotFound: true,
+  },
   poweredByHeader: false,
   async redirects() {
     // The only automatic redirect on the site: `/` → `/lt` (the default locale).

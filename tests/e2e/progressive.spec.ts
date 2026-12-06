@@ -26,6 +26,15 @@ test.describe('JavaScript disabled', () => {
     await expect(page.locator('mark.confirm-marker').first()).toBeVisible();
   });
 
+  test('the 404 page is server-rendered', async ({ page }) => {
+    for (const path of ['/en/no-such-page', '/paslaugos']) {
+      const res = await page.goto(path);
+      expect(res?.status()).toBe(404);
+      await expect(page.locator('h1')).toHaveText('Šis puslapis dar nepastatytas.');
+      await expect(page.getByText('The address may have changed.')).toBeVisible();
+    }
+  });
+
   test('the language switch is a plain link', async ({ page }) => {
     await page.goto('/lt/salygos');
     await page.locator('header a[data-lang-choice="en"]').first().click();
