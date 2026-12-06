@@ -1,3 +1,4 @@
+import { CountUp } from '@/components/art/CountUp';
 import { Hoist } from '@/components/build/Hoist';
 
 /** Stat band (§6.6): real numbers only. */
@@ -11,7 +12,7 @@ export function StatBand({ stats }: { stats: readonly { value: string; label: st
         <div key={s.label} className="flex flex-col-reverse gap-2 bg-steel p-6">
           <dt className="text-mist">{s.label}</dt>
           <dd className="font-display text-5xl font-semibold text-amber [font-stretch:112%]">
-            {s.value}
+            <CountUp value={s.value} />
           </dd>
         </div>
       ))}

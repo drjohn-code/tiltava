@@ -68,6 +68,15 @@ export const SERVICES: readonly ServiceEntry[] = [
   s('commercial-fit-outs', 'komerciniu-patalpu-irengimas', ['CA', 'LT'], 'commercial'),
   s('industrial-warehouses', 'sandeliu-ir-pramoniniu-pastatu-statyba', ['CA', 'LT'], 'commercial'),
   s('multi-family', 'daugiabuciu-statyba', ['CA', 'LT'], 'commercial'),
+  // Added 2026-12-06 from the keyword research in docs/knowledge-base/02 §2.
+  s('timber-frame-houses', 'karkasiniu-namu-statyba', ['CA', 'LT'], 'new-build'),
+  s('seismic-upgrades', null, ['CA'], 'renovation'),
+  s('structural-alterations', 'laikanciuju-sienu-perplanavimas', ['CA', 'LT'], 'home'),
+  s('basement-suites', null, ['CA'], 'home'),
+  s('decks-outdoor-structures', 'terasos-ir-pavesines', ['CA', 'LT'], 'home'),
+  s('balconies', 'balkonu-irengimas-ir-stiklinimas', ['CA', 'LT'], 'home'),
+  s('building-systems', 'sildymo-vedinimo-ir-vandentiekio-sistemos', ['CA', 'LT'], 'envelope'),
+  s('concrete-steel-works', 'betonavimo-ir-metalo-konstrukciju-darbai', ['CA', 'LT'], 'commercial'),
 ];
 
 /** Services in one category that have a page in the given language. */

@@ -71,6 +71,12 @@ export const STATIC_ROUTES = {
     phase: 7,
   },
   faq: { internal: '/faq', paths: { lt: '/duk', en: '/faq' }, status: 'live', phase: 6 },
+  standards: {
+    internal: '/standards',
+    paths: { lt: '/standartai', en: '/standards' },
+    status: 'live',
+    phase: 4,
+  },
   contact: {
     internal: '/contact',
     paths: { lt: '/kontaktai', en: '/contact' },
@@ -237,6 +243,7 @@ export const FOOTER_NAV = [
   'technology',
   'materials',
   'about',
+  'standards',
   'faq',
   'contact',
 ] as const satisfies readonly StaticKey[];

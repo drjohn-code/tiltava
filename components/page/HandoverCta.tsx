@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { FacadeArt } from '@/components/art/FacadeArt';
 import { BuildSection } from '@/components/build/BuildSection';
 import { Hoist } from '@/components/build/Hoist';
 import { Button } from '@/components/ui/Button';
@@ -89,24 +90,29 @@ export async function HandoverCta({
             </Hoist>
           )}
         </div>
-        <Hoist as="ul" className="grid content-end gap-4 lg:col-span-5">
-          {OFFICES.map((office) => (
-            <li
-              key={office.id}
-              className="flex items-baseline justify-between gap-4 border-b border-steel-3 pb-3"
-            >
-              <span className="mono-label text-mist">{t(`offices.${office.id}.city`)}</span>
-              {office.telephone && (
-                <a
-                  href={telHref(office.telephone)}
-                  className="inline-flex min-h-11 items-center font-semibold text-lime underline decoration-amber decoration-2 underline-offset-4"
-                >
-                  {office.telephone}
-                </a>
-              )}
-            </li>
-          ))}
-        </Hoist>
+        <div className="grid content-end gap-6 lg:col-span-5">
+          <Hoist className="mx-auto w-full max-w-xs">
+            <FacadeArt />
+          </Hoist>
+          <Hoist as="ul" className="grid gap-4">
+            {OFFICES.map((office) => (
+              <li
+                key={office.id}
+                className="flex items-baseline justify-between gap-4 border-b border-steel-3 pb-3"
+              >
+                <span className="mono-label text-mist">{t(`offices.${office.id}.city`)}</span>
+                {office.telephone && (
+                  <a
+                    href={telHref(office.telephone)}
+                    className="inline-flex min-h-11 items-center font-semibold text-lime underline decoration-amber decoration-2 underline-offset-4"
+                  >
+                    {office.telephone}
+                  </a>
+                )}
+              </li>
+            ))}
+          </Hoist>
+        </div>
       </div>
     </BuildSection>
   );

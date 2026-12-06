@@ -52,7 +52,8 @@ const home = defineCollection({
       lead: z.string().max(140),
       ctaPrimary: z.string(),
       ctaSecondary: z.string(),
-      trust: z.array(z.string()).min(1),
+      /** Optional proof points under the CTAs. */
+      trust: z.array(z.string()).optional(),
     }),
     services: z.object({ h2: z.string(), intro: z.string() }),
     method: z.object({ h2: z.string(), intro: z.string(), cta: z.string() }),
