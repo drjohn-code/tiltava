@@ -20,6 +20,8 @@ const seo = {
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
 
+const faqItem = z.object({ q: z.string().min(5), a: z.string().min(20) });
+
 function pathInfo(path: string) {
   // e.g. "lt/pages/privacy"
   const [loc, , key] = path.split('/');
@@ -35,7 +37,7 @@ async function compileMdx(source: string): Promise<string> {
   return String(file);
 }
 
-/** Home page: structured sections. Phase 1 has the hero; Phase 3 adds the rest. */
+/** Home page: every section's copy, in build order (§8.2). */
 const home = defineCollection({
   name: 'home',
   directory: 'content',
@@ -46,11 +48,24 @@ const home = defineCollection({
     hero: z.object({
       eyebrow: z.string(),
       h1: z.string(),
-      lead: z.string(),
+      // Kept to one short sentence: the hero is a headline, not a brochure.
+      lead: z.string().max(140),
       ctaPrimary: z.string(),
       ctaSecondary: z.string(),
       trust: z.array(z.string()).min(1),
     }),
+    services: z.object({ h2: z.string(), intro: z.string() }),
+    method: z.object({ h2: z.string(), intro: z.string(), cta: z.string() }),
+    materials: z.object({ h2: z.string(), body: z.string(), cta: z.string() }),
+    technology: z.object({
+      h2: z.string(),
+      body: z.string(),
+      stats: z.array(z.object({ value: z.string(), label: z.string() })).min(2),
+      cta: z.string(),
+    }),
+    locations: z.object({ h2: z.string(), intro: z.string() }),
+    faq: z.object({ h2: z.string(), items: z.array(faqItem).min(3) }),
+    handover: z.object({ h2: z.string(), body: z.string(), typesLabel: z.string() }),
     content: z.string(),
   }),
   transform: (doc) => ({ ...doc, ...pathInfo(doc._meta.path) }),
@@ -69,6 +84,54 @@ const pages = defineCollection({
     ogLabel: z.string(),
     updated: isoDate,
     draft: z.boolean().default(false),
+    faq: z.array(faqItem).optional(),
+    faqGroups: z.array(z.object({ title: z.string(), items: z.array(faqItem).min(1) })).optional(),
+    content: z.string(),
+  }),
+  transform: async (doc, { cache }) => {
+    const mdx = await cache(doc.content, compileMdx);
+    return { ...doc, ...pathInfo(doc._meta.path), mdx };
+  },
+});
+
+/**
+ * Service pages (§8.4): content/<locale>/services/<service id>.mdx. The file
+ * name is the service id from lib/catalogue.ts; the URL slug comes from there.
+ */
+const services = defineCollection({
+  name: 'services',
+  directory: 'content',
+  include: '*/services/*.mdx',
+  schema: z.object({
+    ...seo,
+    h1: z.string(),
+    /** One line for cards on the home page and the services hub. */
+    summary: z.string().min(30).max(150),
+    /** Direct answer: what it is, who it's for, how we deliver it. */
+    lead: z.string().min(80),
+    included: z.array(z.string()).min(4),
+    faq: z.array(faqItem).min(3),
+    updated: isoDate,
+    content: z.string(),
+  }),
+  transform: async (doc, { cache }) => {
+    const mdx = await cache(doc.content, compileMdx);
+    return { ...doc, ...pathInfo(doc._meta.path), mdx };
+  },
+});
+
+/** Location pages (§8.5): content/<locale>/locations/<location id>.mdx. */
+const locations = defineCollection({
+  name: 'locations',
+  directory: 'content',
+  include: '*/locations/*.mdx',
+  schema: z.object({
+    ...seo,
+    h1: z.string(),
+    summary: z.string().min(30).max(170),
+    lead: z.string().min(80),
+    faq: z.array(faqItem).min(2),
+    updated: isoDate,
     content: z.string(),
   }),
   transform: async (doc, { cache }) => {
@@ -78,5 +141,5 @@ const pages = defineCollection({
 });
 
 export default defineConfig({
-  content: [home, pages],
+  content: [home, pages, services, locations],
 });

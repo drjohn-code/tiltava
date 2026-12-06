@@ -100,7 +100,9 @@ test('sitemap lists every live page with alternates', async ({ request }) => {
   const xml = await (await request.get('/sitemap.xml')).text();
   for (const live of LIVE_PAGES) expect(xml).toContain(`<loc>${SITE_URL}${live.path}</loc>`);
   expect(xml).toContain('hreflang="x-default"');
-  expect(xml).not.toContain('/paslaugos');
+  // Projects and guides stay out until real ones exist.
+  expect(xml).not.toContain('/projektai');
+  expect(xml).not.toContain('/en/guides');
 });
 
 test('robots.txt allows crawling and links the sitemap', async ({ request }) => {

@@ -25,7 +25,14 @@ function config({ preset, outputDir }) {
       collect: {
         startServerCommand: `npx next start -p ${PORT}`,
         startServerReadyPattern: 'Ready',
-        url: [`${base}/lt`, `${base}/en`, `${base}/lt/privatumas`, `${base}/en/cookies`],
+        // §13: home, a service page and contact (guides arrive in Phase 6), plus a legal page.
+        url: [
+          `${base}/lt`,
+          `${base}/en`,
+          `${base}/lt/paslaugos/senu-namu-renovacija`,
+          `${base}/en/contact`,
+          `${base}/lt/privatumas`,
+        ],
         numberOfRuns: 3,
         settings: preset ? { preset } : {},
       },

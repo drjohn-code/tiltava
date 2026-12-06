@@ -25,25 +25,25 @@ export const STATIC_ROUTES = {
   services: {
     internal: '/services',
     paths: { lt: '/paslaugos', en: '/services' },
-    status: 'planned',
+    status: 'live',
     phase: 4,
   },
   locations: {
     internal: '/locations',
     paths: { lt: '/vietoves', en: '/locations' },
-    status: 'planned',
+    status: 'live',
     phase: 5,
   },
   technology: {
     internal: '/technology',
     paths: { lt: '/technologijos', en: '/technology' },
-    status: 'planned',
+    status: 'live',
     phase: 4,
   },
   materials: {
     internal: '/materials',
     paths: { lt: '/medziagos', en: '/materials' },
-    status: 'planned',
+    status: 'live',
     phase: 4,
   },
   projects: {
@@ -55,7 +55,7 @@ export const STATIC_ROUTES = {
   about: {
     internal: '/about',
     paths: { lt: '/apie-mus', en: '/about' },
-    status: 'planned',
+    status: 'live',
     phase: 4,
   },
   guides: {
@@ -70,11 +70,11 @@ export const STATIC_ROUTES = {
     status: 'planned',
     phase: 7,
   },
-  faq: { internal: '/faq', paths: { lt: '/duk', en: '/faq' }, status: 'planned', phase: 6 },
+  faq: { internal: '/faq', paths: { lt: '/duk', en: '/faq' }, status: 'live', phase: 6 },
   contact: {
     internal: '/contact',
     paths: { lt: '/kontaktai', en: '/contact' },
-    status: 'planned',
+    status: 'live',
     phase: 4,
   },
   privacy: {
@@ -126,8 +126,8 @@ export type PageRef =
   /** Projects and guides: slugs per locale come from content front matter. */
   | { key: 'project' | 'guide'; slugs: Partial<Record<Locale, string>> };
 
-/** Dynamic route families that are built so far (none in Phase 1). */
-const LIVE_DYNAMIC: ReadonlySet<DynamicKey> = new Set<DynamicKey>([]);
+/** Dynamic route families that are built so far. */
+const LIVE_DYNAMIC: ReadonlySet<DynamicKey> = new Set<DynamicKey>(['service', 'location']);
 
 function prefixed(locale: Locale, path: string): string {
   return path === '/' ? `/${locale}` : `/${locale}${path}`;
@@ -218,26 +218,46 @@ export function nextIntlPathnames() {
   return pathnames;
 }
 
-/** Header navigation (§8.1). */
+/**
+ * Header navigation (§8.1). Projects and Guides join once real projects and
+ * reviewed guides exist (§8.8, §8.10); until then they'd be empty pages.
+ */
 export const MAIN_NAV = [
   'services',
-  'projects',
+  'locations',
   'technology',
   'materials',
   'about',
-  'guides',
   'contact',
 ] as const satisfies readonly StaticKey[];
 
 export const FOOTER_NAV = [
   'services',
+  'locations',
   'technology',
   'materials',
-  'projects',
   'about',
-  'guides',
   'faq',
   'contact',
 ] as const satisfies readonly StaticKey[];
 
 export const LEGAL_NAV = ['privacy', 'cookies', 'terms'] as const satisfies readonly StaticKey[];
+
+let livePaths: Set<string> | null = null;
+
+/**
+ * Whether a site path (with locale prefix) points at a page that is built.
+ * Links to planned pages are not prefetched: they 404 until their phase.
+ */
+export function isLivePath(path: string): boolean {
+  const clean = path.split(/[?#]/)[0] ?? path;
+  livePaths ??= new Set(liveStaticKeys().flatMap((k) => locales.map((l) => href(l, k))));
+  if (livePaths.has(clean)) return true;
+  for (const key of LIVE_DYNAMIC) {
+    for (const locale of locales) {
+      const base = prefixed(locale, DYNAMIC_ROUTES[key].paths[locale].split('/[')[0]!);
+      if (clean.startsWith(`${base}/`)) return true;
+    }
+  }
+  return false;
+}

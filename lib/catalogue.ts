@@ -9,45 +9,71 @@ import type { Locale } from './locales';
  */
 export type Market = 'CA' | 'LT';
 
+/**
+ * Service categories: the cards on the home page and the sections of the
+ * services hub. Names and intros are UI strings (messages/*.json, `categories`).
+ */
+export const CATEGORIES = [
+  { id: 'new-build', anchors: { en: 'new-construction', lt: 'nauja-statyba' } },
+  { id: 'renovation', anchors: { en: 'renovation', lt: 'renovacija' } },
+  { id: 'home', anchors: { en: 'home-renovation', lt: 'namu-ir-butu-remontas' } },
+  { id: 'envelope', anchors: { en: 'roofs-facades-energy', lt: 'stogai-fasadai-energija' } },
+  { id: 'commercial', anchors: { en: 'commercial', lt: 'komercine-statyba' } },
+] as const satisfies readonly { id: string; anchors: Record<Locale, string> }[];
+
+export type CategoryId = (typeof CATEGORIES)[number]['id'];
+
 export interface ServiceEntry {
   /** Stable id (the EN slug). */
   id: string;
   slugs: Partial<Record<Locale, string>>;
   markets: readonly Market[];
+  category: CategoryId;
 }
 
-const s = (id: string, lt: string | null, markets: readonly Market[]): ServiceEntry => ({
+const s = (
+  id: string,
+  lt: string | null,
+  markets: readonly Market[],
+  category: CategoryId,
+): ServiceEntry => ({
   id,
   slugs: lt ? { en: id, lt } : { en: id },
   markets,
+  category,
 });
 
 export const SERVICES: readonly ServiceEntry[] = [
-  s('new-homes', 'namu-statyba-iki-rakto', ['CA', 'LT']),
-  s('old-house-renovation', 'senu-namu-renovacija', ['CA', 'LT']),
-  s('heritage-homes', 'paveldo-pastatu-restauravimas', ['CA', 'LT']),
-  s('whole-home-renovation', 'kapitalinis-namo-remontas', ['CA', 'LT']),
-  s('apartment-renovation', 'butu-remontas-iki-rakto', ['CA', 'LT']),
-  s('home-additions', 'priestatai-ir-mansardos', ['CA', 'LT']),
-  s('basement-underpinning', 'pamatu-stiprinimas-ir-hidroizoliacija', ['CA', 'LT']),
-  s('laneway-garden-suites', null, ['CA']),
-  s('multiplex', null, ['CA']),
-  s('kitchens-bathrooms', 'virtuves-ir-vonios-remontas', ['CA', 'LT']),
-  s('roofing', 'stogu-dengimas', ['CA', 'LT']),
-  s('facades-insulation', 'fasadu-siltinimas', ['CA', 'LT']),
-  s('windows-doors', 'langu-ir-duru-keitimas', ['CA', 'LT']),
-  s('foundations', 'pamatu-irengimas', ['CA', 'LT']),
-  s('interior-finishing', 'vidaus-apdaila', ['CA', 'LT']),
-  s('energy-retrofits', 'energinis-efektyvumas', ['CA', 'LT']),
-  s('apartment-building-modernisation', 'daugiabuciu-renovacija', ['LT']),
-  s('general-contracting', 'generaline-ranga', ['CA', 'LT']),
-  s('design-build', 'projektavimas-ir-statyba', ['CA', 'LT']),
-  s('construction-management', 'statybos-valdymas', ['CA', 'LT']),
-  s('pre-construction', 'samatos-ir-planavimas', ['CA', 'LT']),
-  s('commercial-fit-outs', 'komerciniu-patalpu-irengimas', ['CA', 'LT']),
-  s('industrial-warehouses', 'sandeliu-ir-pramoniniu-pastatu-statyba', ['CA', 'LT']),
-  s('multi-family', 'daugiabuciu-statyba', ['CA', 'LT']),
+  s('new-homes', 'namu-statyba-iki-rakto', ['CA', 'LT'], 'new-build'),
+  s('old-house-renovation', 'senu-namu-renovacija', ['CA', 'LT'], 'renovation'),
+  s('heritage-homes', 'paveldo-pastatu-restauravimas', ['CA', 'LT'], 'renovation'),
+  s('whole-home-renovation', 'kapitalinis-namo-remontas', ['CA', 'LT'], 'renovation'),
+  s('apartment-renovation', 'butu-remontas-iki-rakto', ['CA', 'LT'], 'home'),
+  s('home-additions', 'priestatai-ir-mansardos', ['CA', 'LT'], 'home'),
+  s('basement-underpinning', 'pamatu-stiprinimas-ir-hidroizoliacija', ['CA', 'LT'], 'renovation'),
+  s('laneway-garden-suites', null, ['CA'], 'new-build'),
+  s('multiplex', null, ['CA'], 'new-build'),
+  s('kitchens-bathrooms', 'virtuves-ir-vonios-remontas', ['CA', 'LT'], 'home'),
+  s('roofing', 'stogu-dengimas', ['CA', 'LT'], 'envelope'),
+  s('facades-insulation', 'fasadu-siltinimas', ['CA', 'LT'], 'envelope'),
+  s('windows-doors', 'langu-ir-duru-keitimas', ['CA', 'LT'], 'envelope'),
+  s('foundations', 'pamatu-irengimas', ['CA', 'LT'], 'new-build'),
+  s('interior-finishing', 'vidaus-apdaila', ['CA', 'LT'], 'home'),
+  s('energy-retrofits', 'energinis-efektyvumas', ['CA', 'LT'], 'envelope'),
+  s('apartment-building-modernisation', 'daugiabuciu-renovacija', ['LT'], 'renovation'),
+  s('general-contracting', 'generaline-ranga', ['CA', 'LT'], 'commercial'),
+  s('design-build', 'projektavimas-ir-statyba', ['CA', 'LT'], 'commercial'),
+  s('construction-management', 'statybos-valdymas', ['CA', 'LT'], 'commercial'),
+  s('pre-construction', 'samatos-ir-planavimas', ['CA', 'LT'], 'commercial'),
+  s('commercial-fit-outs', 'komerciniu-patalpu-irengimas', ['CA', 'LT'], 'commercial'),
+  s('industrial-warehouses', 'sandeliu-ir-pramoniniu-pastatu-statyba', ['CA', 'LT'], 'commercial'),
+  s('multi-family', 'daugiabuciu-statyba', ['CA', 'LT'], 'commercial'),
 ];
+
+/** Services in one category that have a page in the given language. */
+export function servicesIn(category: CategoryId, locale: Locale): ServiceEntry[] {
+  return SERVICES.filter((x) => x.category === category && x.slugs[locale]);
+}
 
 /**
  * Cities for service × city pages (§8.4). [CONFIRM: final city list]
@@ -85,23 +111,38 @@ export const CITIES: readonly CityEntry[] = [
 ];
 
 /**
- * Location pages (§8.5): three hubs, with Vilnius, Kaunas and Klaipėda under Lithuania.
- * Whether the Canadian hubs get Lithuanian pages is decided in Phase 5; until
- * then they have no LT slug.
+ * Location pages (§8.5): one per region, each with its office. All three exist
+ * in both languages, so Lithuanian visitors can find the Canadian offices too.
+ * City pages under Lithuania (Vilnius, Kaunas, Klaipėda) wait for the final
+ * city list. [CONFIRM: cities served in each market]
  */
 export interface LocationEntry {
-  id: string;
+  id: 'greater-vancouver' | 'greater-toronto' | 'lithuania';
   slugs: Partial<Record<Locale, string>>;
-  parent?: string;
+  market: Market;
+  /** The office that serves this region (lib/organization.ts). */
+  office: 'vancouver' | 'toronto' | 'vilnius';
 }
 
 export const LOCATIONS: readonly LocationEntry[] = [
-  { id: 'greater-vancouver', slugs: { en: 'greater-vancouver' } },
-  { id: 'greater-toronto', slugs: { en: 'greater-toronto' } },
-  { id: 'lithuania', slugs: { en: 'lithuania', lt: 'lietuva' } },
-  { id: 'vilnius', slugs: { en: 'vilnius', lt: 'vilnius' }, parent: 'lithuania' },
-  { id: 'kaunas', slugs: { en: 'kaunas', lt: 'kaunas' }, parent: 'lithuania' },
-  { id: 'klaipeda', slugs: { en: 'klaipeda', lt: 'klaipeda' }, parent: 'lithuania' },
+  {
+    id: 'lithuania',
+    slugs: { en: 'lithuania', lt: 'lietuva' },
+    market: 'LT',
+    office: 'vilnius',
+  },
+  {
+    id: 'greater-vancouver',
+    slugs: { en: 'greater-vancouver', lt: 'vankuverio-regionas' },
+    market: 'CA',
+    office: 'vancouver',
+  },
+  {
+    id: 'greater-toronto',
+    slugs: { en: 'greater-toronto', lt: 'toronto-regionas' },
+    market: 'CA',
+    office: 'toronto',
+  },
 ];
 
 export function findBySlug<T extends { slugs: Partial<Record<Locale, string>> }>(

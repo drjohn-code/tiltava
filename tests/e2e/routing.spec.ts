@@ -31,15 +31,23 @@ test('/ ignores Accept-Language and always goes to /lt', async ({ request }) => 
   expect(res.headers()['location']).toBe('/lt');
 });
 
-test('unknown paths in a locale show the localized 404', async ({ page }) => {
-  const res = await page.goto('/lt/sio-puslapio-nera');
-  expect(res?.status()).toBe(404);
-  await expect(page.locator('h1')).toHaveText('Šis puslapis dar nepastatytas.');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
-
-  const resEn = await page.goto('/en/no-such-page');
-  expect(resEn?.status()).toBe(404);
-  await expect(page.locator('h1')).toHaveText("This page isn't built yet.");
+test('unknown paths get the server-rendered 404, without redirects', async ({ page }) => {
+  // One prerendered page serves every unknown address, in both languages
+  // (Next 16.5 renders a notFound() boundary only in the browser).
+  for (const path of [
+    '/lt/sio-puslapio-nera',
+    '/en/no-such-page',
+    '/lt/projektai',
+    '/en/services/no-such-service',
+  ]) {
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBe(404);
+    expect(res?.request().redirectedFrom()).toBeNull();
+    await expect(page.locator('h1')).toHaveText('Šis puslapis dar nepastatytas.');
+    await expect(page.getByRole('heading', { name: "This page isn't built yet." })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Home page' })).toHaveAttribute('href', '/en');
+    await expect(page.getByRole('link', { name: 'Į pradžią' })).toHaveAttribute('href', '/lt');
+  }
 });
 
 test('paths without a locale prefix 404 instead of redirecting', async ({ page }) => {

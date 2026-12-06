@@ -10,7 +10,11 @@ test.describe('JavaScript disabled', () => {
     await expect(page.locator('h1')).toHaveText(
       'Construction and renovation, from first scan to final key',
     );
-    await expect(page.getByText(/Every project is built digitally first/)).toBeVisible();
+    await expect(page.getByText(/planned digitally and built by experienced crews/)).toBeVisible();
+    // Every section below the hero is in the HTML too.
+    await expect(page.getByRole('heading', { name: 'What we build' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Custom home building, turnkey' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Where we build' })).toBeVisible();
     await expect(page.getByText('25+ years in Canada')).toBeVisible();
     await expect(
       page.locator('footer').getByRole('link', { name: 'Privacy policy' }),
@@ -24,6 +28,15 @@ test.describe('JavaScript disabled', () => {
     await expect(page.locator('h1')).toHaveText('Privatumo politika');
     await expect(page.getByRole('heading', { name: 'Jūsų teisės' })).toBeVisible();
     await expect(page.locator('mark.confirm-marker').first()).toBeVisible();
+  });
+
+  test('the 404 page is server-rendered', async ({ page }) => {
+    for (const path of ['/en/no-such-page', '/paslaugos']) {
+      const res = await page.goto(path);
+      expect(res?.status()).toBe(404);
+      await expect(page.locator('h1')).toHaveText('Šis puslapis dar nepastatytas.');
+      await expect(page.getByText('The address may have changed.')).toBeVisible();
+    }
   });
 
   test('the language switch is a plain link', async ({ page }) => {

@@ -1,4 +1,12 @@
 {
+  "404": {
+    "title": "Šis puslapis dar nepastatytas.",
+    "body": "Adresas galėjo pasikeisti. Grįžkite į pradžią arba parašykite mums.",
+    "home": "Į pradžią",
+    "services": "Paslaugos",
+    "contact": "Parašykite mums",
+    "metaTitle": "Puslapis nerastas | Tiltava"
+  },
   "nav": {
     "services": "Paslaugos",
     "projects": "Projektai",
@@ -10,7 +18,8 @@
     "faq": "DUK",
     "privacy": "Privatumo politika",
     "cookies": "Slapukų politika",
-    "terms": "Sąlygos"
+    "terms": "Sąlygos",
+    "locations": "Vietovės"
   },
   "cta": {
     "quote": "Gauti pasiūlymą",
@@ -29,7 +38,18 @@
     "close": "Uždaryti pasiūlymą"
   },
   "meter": {
-    "label": "Statybos eiga"
+    "label": "Statybos eiga",
+    "nav": "Statybos etapai"
+  },
+  "stages": {
+    "prefix": "Etapas",
+    "survey": "Tyrimai",
+    "foundation": "Pamatai",
+    "structure": "Konstrukcijos",
+    "envelope": "Atitvaros",
+    "systems": "Inžinerinės sistemos",
+    "finishes": "Apdaila",
+    "handover": "Perdavimas"
   },
   "footer": {
     "tagline": "Išmaniau suprojektuota. Tvirčiau pastatyta.",
@@ -40,7 +60,8 @@
     "cookieSettings": "Slapukų nustatymai",
     "siteHeading": "Svetainė",
     "legalHeading": "Teisinė informacija",
-    "markets": "Didžiojo Vankuverio ir Didžiojo Toronto regionai Kanadoje · Lietuva"
+    "markets": "Didžiojo Vankuverio ir Didžiojo Toronto regionai Kanadoje · Lietuva",
+    "officesHeading": "Biurai"
   },
   "consent": {
     "title": "Slapukai",
@@ -58,14 +79,6 @@
     "marketing": "Rinkodaros",
     "marketingText": "Leidžia įvertinti, kaip veikia mūsų reklama."
   },
-  "404": {
-    "title": "Šis puslapis dar nepastatytas.",
-    "body": "Adresas galėjo pasikeisti. Grįžkite į pradžią arba parašykite mums.",
-    "home": "Į pradžią",
-    "services": "Paslaugos",
-    "contact": "Parašykite mums",
-    "metaTitle": "Puslapis nerastas | Tiltava"
-  },
   "breadcrumbs": {
     "home": "Pradžia",
     "label": "Naršymo kelias"
@@ -82,5 +95,116 @@
     "homeLink": "Tiltava – pradžia",
     "menuOpen": "Meniu",
     "menuClose": "Uždaryti meniu"
+  },
+  "categories": {
+    "heading": "Paslaugų kategorijos",
+    "new-build": {
+      "name": "Nauja statyba",
+      "intro": "Namai, pamatai ir nauji pastatai nuo nulio – pagal galiojančius energinio naudingumo reikalavimus."
+    },
+    "renovation": {
+      "name": "Senų pastatų renovacija",
+      "intro": "Ištiriame, įvertiname ir atnaujiname konstrukcijas, apsaugą nuo drėgmės, šiltinimą ir inžinerines sistemas, išsaugodami vertingą charakterį."
+    },
+    "home": {
+      "name": "Namų ir butų remontas",
+      "intro": "Virtuvės, vonios, priestatai, mansardos, vidaus apdaila ir butų remontas iki rakto – vienas projektas, viena atsakomybė."
+    },
+    "envelope": {
+      "name": "Stogai, fasadai ir energija",
+      "intro": "Stogai, fasadų šiltinimas, langai ir energinio efektyvumo sprendimai, mažinantys šilumos nuostolius ir išlaidas."
+    },
+    "commercial": {
+      "name": "Komercinė ir pramoninė statyba",
+      "intro": "Generalinė ranga, projektavimas ir statyba, patalpų įrengimas, sandėliai ir daugiabučiai užsakovams bei vystytojams."
+    },
+    "count": "{count, plural, one {# paslauga} few {# paslaugos} other {# paslaugų}}",
+    "open": "Visos kategorijos „{name}“ paslaugos"
+  },
+  "method": {
+    "h2": "Kaip statome: šeši etapai, vienas modelis",
+    "getLabel": "Ką gaunate"
+  },
+  "offices": {
+    "heading": "Mūsų biurai",
+    "address": "Adresas",
+    "phone": "Telefonas",
+    "hours": "Darbo laikas",
+    "hoursValue": "I–V, 8:00–17:00",
+    "call": "Skambinti į biurą: {city}",
+    "region": "Regionas",
+    "viewRegion": "Paslaugos: {region}",
+    "vancouver": {
+      "city": "Vankuveris",
+      "region": "Vankuverio regionas",
+      "country": "Kanada"
+    },
+    "toronto": {
+      "city": "Torontas",
+      "region": "Toronto regionas",
+      "country": "Kanada"
+    },
+    "vilnius": {
+      "city": "Vilnius",
+      "region": "Lietuva",
+      "country": "Lietuva"
+    }
+  },
+  "common": {
+    "included": "Ką apima paslauga",
+    "howWeDeliver": "Kaip dirbame",
+    "howWeDeliverIntro": "Kiekvienas projektas eina per tuos pačius šešis etapus – nuo pirmojo matavimo iki perdavimo.",
+    "methodLink": "Daugiau apie metodą ir technologijas",
+    "faq": "Klausimai ir atsakymai",
+    "related": "Susijusios paslaugos",
+    "markets": "Teikiama",
+    "CA": "Kanadoje",
+    "LT": "Lietuvoje",
+    "servicesHere": "Paslaugos šiame regione",
+    "office": "Mūsų biuras",
+    "learnMore": "Plačiau",
+    "onThisPage": "Šiame puslapyje",
+    "category": "Kategorija",
+    "overview": "Apžvalga"
+  },
+  "handover": {
+    "h2": "Jūsų projektas – nuo 0 iki 100.",
+    "body": "Papasakokite, ką norite statyti ar atnaujinti. Atsakysime su tolesniais žingsniais, realistišku kainos intervalu ir planu.",
+    "button": "Gauti pasiūlymą"
+  },
+  "projectTypes": {
+    "new-build": "Nauja statyba",
+    "old-building": "Seno pastato renovacija",
+    "home-renovation": "Namo / buto remontas",
+    "addition": "Priestatas ar antras aukštas",
+    "roof-facade": "Stogas ir fasadas",
+    "energy": "Energinis efektyvumas",
+    "commercial": "Komercinės patalpos",
+    "industrial": "Pramoninis pastatas",
+    "other": "Kita"
+  },
+  "form": {
+    "heading": "Papasakokite apie projektą",
+    "type": "Projekto tipas",
+    "country": "Šalis",
+    "city": "Miestas",
+    "name": "Vardas ir pavardė",
+    "email": "El. paštas",
+    "phone": "Telefonas",
+    "phoneHint": "Neprivaloma",
+    "message": "Trumpai apie projektą",
+    "messageHint": "Ką norite statyti ar atnaujinti? Plotas, terminai ir biudžetas padeda, jei juos žinote.",
+    "consentBefore": "Sutinku, kad Tiltava naudotų šiuos duomenis atsakyti į mano užklausą, kaip aprašyta",
+    "privacyLink": "privatumo politikoje",
+    "submit": "Siųsti užklausą",
+    "sending": "Siunčiama…",
+    "select": "Pasirinkite…",
+    "required": "privaloma",
+    "errRequired": "Užpildykite šį lauką.",
+    "errEmail": "Įveskite teisingą el. pašto adresą.",
+    "errConsent": "Patvirtinkite sutikimą.",
+    "errSummary": "Patikrinkite pažymėtus laukus.",
+    "success": "Ačiū, gavome jūsų užklausą. Projektų vadovas susisieks su jumis.",
+    "failed": "Šiuo metu užklausos internetu išsiųsti nepavyko. Paskambinkite į artimiausią biurą."
   }
 }

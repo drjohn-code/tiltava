@@ -225,3 +225,32 @@ export function graph(...nodes: (Thing | null | undefined)[]): Graph {
     '@graph': nodes.filter((n): n is Exclude<Thing, string> => Boolean(n) && typeof n !== 'string'),
   };
 }
+
+/**
+ * The standard graph for an inner page: Organization, WebSite, WebPage and its
+ * BreadcrumbList, plus any page-specific nodes.
+ */
+export function innerPageGraph(input: {
+  locale: Locale;
+  url: string;
+  name: string;
+  description: string;
+  crumbs: readonly Crumb[];
+  dateModified?: string;
+  extra?: (Thing | null | undefined)[];
+}): Graph {
+  return graph(
+    organization(input.locale),
+    website(),
+    webPage({
+      url: input.url,
+      name: input.name,
+      description: input.description,
+      locale: input.locale,
+      hasBreadcrumb: true,
+      dateModified: input.dateModified,
+    }),
+    breadcrumbList(input.url, input.crumbs),
+    ...(input.extra ?? []),
+  );
+}
