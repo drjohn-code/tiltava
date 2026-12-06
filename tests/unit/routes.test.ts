@@ -44,11 +44,26 @@ describe('static routes', () => {
     }
   });
 
-  it('lists Phase 1 pages as live', () => {
-    expect(liveStaticKeys().sort()).toEqual(['cookies', 'home', 'privacy', 'terms']);
+  it('lists the built pages as live; projects, guides and the estimator wait', () => {
+    expect(liveStaticKeys().sort()).toEqual([
+      'about',
+      'contact',
+      'cookies',
+      'faq',
+      'home',
+      'locations',
+      'materials',
+      'privacy',
+      'services',
+      'technology',
+      'terms',
+    ]);
     expect(isLive({ key: 'home' })).toBe(true);
-    expect(isLive({ key: 'services' })).toBe(false);
-    expect(isLive({ key: 'service', id: 'new-homes' })).toBe(false);
+    expect(isLive({ key: 'services' })).toBe(true);
+    expect(isLive({ key: 'service', id: 'new-homes' })).toBe(true);
+    expect(isLive({ key: 'location', id: 'lithuania' })).toBe(true);
+    expect(isLive({ key: 'projects' })).toBe(false);
+    expect(isLive({ key: 'guides' })).toBe(false);
   });
 });
 
@@ -128,7 +143,29 @@ describe('isLivePath', () => {
     expect(isLivePath('/lt')).toBe(true);
     expect(isLivePath('/en/privacy')).toBe(true);
     expect(isLivePath('/lt/privatumas#teises')).toBe(true);
-    expect(isLivePath('/lt/kontaktai')).toBe(false);
-    expect(isLivePath('/en/services/new-homes')).toBe(false);
+    expect(isLivePath('/lt/kontaktai')).toBe(true);
+    expect(isLivePath('/en/services/new-homes')).toBe(true);
+    expect(isLivePath('/lt/vietoves/lietuva')).toBe(true);
+    expect(isLivePath('/lt/projektai')).toBe(false);
+    expect(isLivePath('/en/guides/some-guide')).toBe(false);
+  });
+});
+
+describe('service categories and offices', () => {
+  it('puts every service in a category', async () => {
+    const { CATEGORIES } = await import('@/lib/catalogue');
+    const ids = new Set(CATEGORIES.map((c) => c.id));
+    for (const s of SERVICES) expect(ids.has(s.category)).toBe(true);
+  });
+
+  it('gives every location an office and pages in both languages', async () => {
+    const { OFFICES } = await import('@/lib/organization');
+    for (const loc of LOCATIONS) {
+      expect(OFFICES.some((o) => o.id === loc.office)).toBe(true);
+      expect(Object.keys(alternatesFor({ key: 'location', id: loc.id })).sort()).toEqual([
+        'en',
+        'lt',
+      ]);
+    }
   });
 });

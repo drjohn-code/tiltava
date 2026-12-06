@@ -13,7 +13,7 @@ Seeded from BUILD-PROMPT §15, plus items raised while building. Tick an item wh
 | # | What is needed | Where it is used | Status |
 |---|---|---|---|
 | 1 | Legal entity names, company code (LT) and business number (CA) | Privacy, Terms, footer, Organization schema | Open |
-| 2 | Office addresses, phones, emails and opening hours (Vancouver, Toronto, Vilnius, others) | Contact, location pages, footer, `lib/organization.ts` (GeneralContractor schema) | Open |
+| 2 | Office addresses, phones, emails and opening hours (Vancouver, Toronto, Vilnius, others). **The site shows PLACEHOLDERS** (added 2026-12-06 at the client's request): made-up street addresses, Canadian numbers in the fictional 555-01xx range, a non-dialable Lithuanian number and Mon–Fri 8:00–17:00 hours. Replace them in `lib/organization.ts` and set `placeholder: false`; the offices then also appear in GeneralContractor schema | Contact, location pages, home, About, footer, every page's call-to-action, `lib/organization.ts` | Open |
 | 3 | Cities served in each market; final city list for service × city pages | Home FAQ, locations, `lib/catalogue.ts` | Open |
 | 4 | Number of projects delivered; founding year in each market. Also verify "25+ years in Canada" and "10+ years in Lithuania": the brief says "about 25" and "about 10" | Home hero trust line, stat band, About, `foundingDate` in schema | Open |
 | 5 | Licences, memberships, insurance, warranties and certifications per market (incl. Passive House) | About, Materials, Technology, FAQ | Open |
@@ -22,7 +22,9 @@ Seeded from BUILD-PROMPT §15, plus items raised while building. Tick an item wh
 | 8 | Team members for About and guide bylines (names, roles, credentials) | About, guides (author / reviewed by) | Open |
 | 9 | Real projects: data, 3D models or drawings, before/after references, client quotes with permission | Projects (hidden until real projects exist) | Open |
 | 10 | Estimator rates per market and quality tier | Cost estimator (feature-flagged) | Open |
-| 11 | Lead response time; lead email addresses (CA, LT); CRM / webhook | Contact, lead API, success message | Open |
+| 11 | Lead response time; lead email addresses (CA, LT); CRM / webhook. **Until `RESEND_API_KEY`, `LEAD_EMAIL_FROM`, `LEAD_EMAIL_CA` and `LEAD_EMAIL_LT` are set on Vercel, the quote form can't deliver requests**: `/api/lead` answers 503 and the form asks the visitor to phone an office | Contact, lead API, success message | Open |
+| 19 | Claims in the launch copy that need a yes: 3D scanning offered on renovations (Technology FAQ); airtightness testing and supplier relationships (Materials, Home); permit handling (FAQ); work in Vancouver-area municipalities named on the Greater Vancouver page (Vancouver, North and West Vancouver, Burnaby, Surrey) and GTA ones on the Greater Toronto page (Toronto, Mississauga, Oakville) | `content/*/pages/{technology,materials,faq}.mdx`, `content/*/locations/*.mdx` | Open |
+| 20 | Service and location copy (46 service pages, 6 location pages) was drafted on 2026-12-06 without prices or timelines. It needs a review by someone at Tiltava, and the priority pages need expanding to the depth in BUILD-PROMPT §8.4 | `content/*/services/*.mdx`, `content/*/locations/*.mdx` | Open |
 | 12 | Social and directory profiles (`sameAs`) | Organization schema | Open |
 | 13 | Analytics and Google Ads accounts; GTM container; Search Console and Bing access; Consent Mode basic or advanced | Analytics wiring (Phase 7), Cookie policy | Open |
 | 14 | Production domain (default in code: `https://tiltava.com`); whether tiltava.lt and tiltava.ca redirect to `/lt` and `/en` | `NEXT_PUBLIC_SITE_URL`, canonicals, hreflang, sitemap | Open |
@@ -48,7 +50,6 @@ Do not edit by hand: run `npm run confirm:update`.
 | `content/en/pages/cookies.mdx` | analytics retention settings | 1 |
 | `content/en/pages/cookies.mdx` | whether advertising cookies, for example Google Ads conversion tracking, will be used, and which | 1 |
 | `content/en/pages/cookies.mdx` | consent mode (basic or advanced) | 1 |
-| `content/en/pages/home.mdx` | projects delivered | 1 |
 | `content/en/pages/privacy.mdx` | legal review of this policy before launch | 1 |
 | `content/en/pages/privacy.mdx` | legal entity name, company code and registered address in Lithuania | 1 |
 | `content/en/pages/privacy.mdx` | legal entity name, business number and registered address in Canada | 1 |
@@ -75,7 +76,6 @@ Do not edit by hand: run `npm run confirm:update`.
 | `content/lt/pages/cookies.mdx` | analitikos duomenų saugojimo nustatymai | 1 |
 | `content/lt/pages/cookies.mdx` | ar bus naudojami reklamos slapukai, pavyzdžiui, Google Ads konversijų sekimas, ir kokie | 1 |
 | `content/lt/pages/cookies.mdx` | sutikimo režimas (pagrindinis ar išplėstinis) | 1 |
-| `content/lt/pages/home.mdx` | įgyvendintų projektų skaičius | 1 |
 | `content/lt/pages/privacy.mdx` | teisininko peržiūra prieš paskelbiant | 1 |
 | `content/lt/pages/privacy.mdx` | juridinio asmens pavadinimas, įmonės kodas ir registruota buveinė Lietuvoje | 1 |
 | `content/lt/pages/privacy.mdx` | juridinio asmens pavadinimas, verslo numeris ir registruotas adresas Kanadoje | 1 |
@@ -97,12 +97,13 @@ Do not edit by hand: run `npm run confirm:update`.
 | `content/lt/pages/terms.mdx` | taikoma teisė ir teismai – Lietuva (ES); Britų Kolumbija arba Ontarijas (Kanada) | 1 |
 | `content/lt/pages/terms.mdx` | kontaktinis el. pašto adresas | 1 |
 | `lib/catalogue.ts` | final city list | 1 |
+| `lib/catalogue.ts` | cities served in each market | 1 |
 | `lib/organization.ts` | "design-and-build", exact regions, engineers approve all designs | 1 |
 | `lib/organization.ts` | social and directory profiles | 1 |
 | `lib/organization.ts` | founding years per market | 1 |
 | `lib/organization.ts` | office name, address, phone, email, hours, coordinates | 1 |
 | `lib/site.ts` | production domain | 1 |
 
-_69 markers in 13 files._
+_68 markers in 11 files._
 
 <!-- markers:end -->

@@ -37,6 +37,7 @@ describe('JSON-LD builders', () => {
     for (const office of OFFICES) expect(generalContractor(office)).toBeNull();
     const confirmed: Office = {
       ...OFFICES[0]!,
+      placeholder: false,
       name: 'Tiltava Vancouver',
       streetAddress: '1 Example St',
       postalCode: 'V0V 0V0',

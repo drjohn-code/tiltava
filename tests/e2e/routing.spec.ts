@@ -34,7 +34,12 @@ test('/ ignores Accept-Language and always goes to /lt', async ({ request }) => 
 test('unknown paths get the server-rendered 404, without redirects', async ({ page }) => {
   // One prerendered page serves every unknown address, in both languages
   // (Next 16.5 renders a notFound() boundary only in the browser).
-  for (const path of ['/lt/sio-puslapio-nera', '/en/no-such-page', '/lt/kontaktai']) {
+  for (const path of [
+    '/lt/sio-puslapio-nera',
+    '/en/no-such-page',
+    '/lt/projektai',
+    '/en/services/no-such-service',
+  ]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(404);
     expect(res?.request().redirectedFrom()).toBeNull();
