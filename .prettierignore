@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.content-collections/
+playwright-report/
+test-results/
+.lighthouseci/
+package-lock.json
+docs/
+brand/
+content/
+public/
+*.md
+*.mdx

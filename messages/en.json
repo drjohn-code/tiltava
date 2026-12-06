@@ -1,0 +1,86 @@
+{
+  "nav": {
+    "services": "Services",
+    "projects": "Projects",
+    "technology": "Technology & AI",
+    "materials": "Materials",
+    "about": "About",
+    "guides": "Guides",
+    "contact": "Contact",
+    "faq": "FAQ",
+    "privacy": "Privacy policy",
+    "cookies": "Cookie policy",
+    "terms": "Terms"
+  },
+  "cta": {
+    "quote": "Get a quote",
+    "howWeBuild": "See how we build",
+    "readMore": "Read more",
+    "allServices": "All services",
+    "allGuides": "All guides",
+    "viewProject": "View project"
+  },
+  "lang": {
+    "suggestToEn": "This page is in Lithuanian. Switch to English?",
+    "switch": "Switch",
+    "stay": "Stay",
+    "label": "Language",
+    "name": "English",
+    "close": "Dismiss suggestion"
+  },
+  "meter": {
+    "label": "Build progress"
+  },
+  "footer": {
+    "tagline": "Smarter by design. Stronger by craft.",
+    "rights": "© {year} Tiltava. All rights reserved.",
+    "privacy": "Privacy policy",
+    "cookies": "Cookie policy",
+    "terms": "Terms",
+    "cookieSettings": "Cookie settings",
+    "siteHeading": "Site",
+    "legalHeading": "Legal",
+    "markets": "Greater Vancouver and Greater Toronto, Canada · Lithuania"
+  },
+  "consent": {
+    "title": "Cookies",
+    "text": "We use essential cookies to run this site. With your permission, we also use analytics cookies to improve it.",
+    "accept": "Accept all",
+    "reject": "Reject",
+    "settings": "Settings",
+    "save": "Save choices",
+    "policy": "Cookie policy",
+    "alwaysOn": "Always on",
+    "necessary": "Necessary",
+    "necessaryText": "Needed for the site to work and to remember your choices. They can't be switched off.",
+    "analytics": "Analytics",
+    "analyticsText": "Help us understand how visitors use the site, so we can improve it.",
+    "marketing": "Marketing",
+    "marketingText": "Help us measure how our advertising performs."
+  },
+  "404": {
+    "title": "This page isn't built yet.",
+    "body": "The address may have changed. Start from the home page or ask us directly.",
+    "home": "Home page",
+    "services": "Services",
+    "contact": "Ask us directly",
+    "metaTitle": "Page not found | Tiltava"
+  },
+  "breadcrumbs": {
+    "home": "Home",
+    "label": "Breadcrumb"
+  },
+  "article": {
+    "updated": "Updated",
+    "reviewedBy": "Reviewed by"
+  },
+  "a11y": {
+    "skip": "Skip to content",
+    "mainNav": "Main menu",
+    "footerNav": "Site menu",
+    "legalNav": "Legal",
+    "homeLink": "Tiltava home",
+    "menuOpen": "Menu",
+    "menuClose": "Close menu"
+  }
+}
