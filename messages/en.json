@@ -209,9 +209,10 @@
   },
   "hero3d": {
     "scan": "Laser scan · {points} points",
-    "structure": "Structure · 3 storeys",
-    "logo": "Assembly · 5 blocks",
-    "idle": "Model ready"
+    "base": "Podium & colonnade",
+    "floors": "Glass & chrome · floor {floor} of 7",
+    "done": "Dome lit · ready for handover",
+    "hint": "Scroll to raise the floors"
   },
   "art": {
     "water": "Water",

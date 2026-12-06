@@ -872,6 +872,17 @@
     color: var(--c-mist);
   }
 
+  .hero-3d__hud ol {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .hero-3d__hint {
+    margin-top: 0.6rem;
+    color: var(--c-line);
+    animation: art-fade-in 600ms ease-out both;
+  }
+
   .hero-3d__hud li {
     display: flex;
     align-items: center;
@@ -894,12 +905,13 @@
   .hero-3d__dot {
     width: 6px;
     height: 6px;
-    border: 1px solid var(--c-amber);
+    border: 1px solid #8fd3ff;
   }
 
   .hero-3d__hud li[data-state='active'] .hero-3d__dot,
   .hero-3d__hud li[data-state='done'] .hero-3d__dot {
-    background: var(--c-amber);
+    background: #8fd3ff;
+    box-shadow: 0 0 8px #8fd3ff;
   }
 }
 
@@ -962,9 +974,61 @@
       transform 550ms cubic-bezier(0.3, 1.35, 0.5, 1) calc(var(--i) * 170ms);
   }
 
-  .ma-window {
-    fill: var(--c-steel-2);
-    transition: fill 350ms ease calc(var(--i) * 55ms);
+  .ta-band {
+    stroke: #a8d6ff;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 3px #8fd3ff);
+    opacity: 0;
+    transition: opacity 300ms ease calc(var(--i) * 90ms);
+  }
+
+  .ta-arch {
+    fill: rgb(168 214 255 / 0.2);
+    transition: fill 400ms ease;
+  }
+
+  .method-art__num {
+    color: #8fd3ff;
+  }
+
+  .method-art__stage {
+    position: relative;
+  }
+
+  .method-art__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 600ms ease;
+  }
+
+  .method-art[data-3d='ready'] .method-art__canvas {
+    opacity: 1;
+  }
+
+  .method-art[data-3d='ready'] .method-art__svg {
+    opacity: 0;
+  }
+
+  .method-art__tag {
+    position: absolute;
+    top: 6%;
+    right: 4%;
+    padding: 0.2rem 0.55rem;
+    border-radius: 3px;
+    background: #8fd3ff;
+    color: var(--c-steel);
+    font-size: 0.7rem;
+    animation: art-fade-in 400ms ease-out both;
+  }
+
+  /* The hero's still image: the finished building, without the stage extras. */
+  .hero-tower :is(.ma-gantt, .ma-tag, .ma-wire) {
+    display: none;
   }
 
   .ma-bar {
@@ -1008,7 +1072,8 @@
   .method-art[data-step='2'] .ma-heat {
     opacity: 1;
   }
-  .method-art:is([data-step='3'], [data-step='4'], [data-step='5']) :is(.ma-gantt, .ma-solid) {
+  .method-art:is([data-step='3'], [data-step='4'], [data-step='5']) :is(.ma-gantt, .ma-solid),
+  .method-art[data-step='5'] .ma-lights {
     opacity: 1;
   }
   .method-art:is([data-step='3'], [data-step='4'], [data-step='5']) .ma-el {
@@ -1032,8 +1097,15 @@
   .method-art[data-step='5'] .ma-tag {
     opacity: 1;
   }
-  .method-art[data-step='5'] .ma-window {
-    fill: var(--c-amber-hi);
+  .method-art[data-step='5'] .ma-lights,
+  .method-art[data-step='5'] .ta-band {
+    opacity: 1;
+  }
+  .method-art[data-step='5'] .ta-arch {
+    fill: rgb(168 214 255 / 0.75);
+  }
+  .method-art:not([data-step='5']) .ta-light {
+    opacity: 0.2;
   }
 
   /* The steps list beside it: the active stage is marked with an amber rule. */
@@ -1052,16 +1124,17 @@
     color: var(--c-lime);
   }
 
-  /* ── Materials: the wall separates into its layers ─────────────────── */
+  /* Scroll-driven drawings read --p (0 → 1) from <ScrollProgress>. Without
+     motion it is never set, so var(--p, 1) shows the finished drawing. */
+
+  /* ── Materials: the wall separates into its layers as you scroll ───── */
   .wall-art .wall-layer {
-    transform: translate(var(--dx), var(--dy));
-    transition:
-      transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--o) * 110ms),
-      opacity 250ms ease;
+    transform: translate(calc(var(--dx) * var(--p, 1)), calc(var(--dy) * var(--p, 1)));
+    transition: opacity 250ms ease;
   }
 
   .wall-label {
-    transition: opacity 400ms ease calc(var(--o) * 110ms + 650ms);
+    opacity: clamp(0, calc(var(--p, 1) * 2.5 - 1.5), 1);
   }
 
   .wall-label__text {
@@ -1069,14 +1142,6 @@
     font-size: 7px;
     font-weight: 600;
     fill: var(--c-lime);
-  }
-
-  .js-motion .wall-art:not([data-inview]) .wall-layer {
-    transform: none;
-  }
-
-  .js-motion .wall-art:not([data-inview]) .wall-label {
-    opacity: 0;
   }
 
   .wall-scope:has(li[data-layer]:hover) .wall-layer {
@@ -1094,7 +1159,11 @@
   /* ── Technology: services draw themselves through the building ─────── */
   .sys-line {
     stroke-dasharray: 1;
-    stroke-dashoffset: 0;
+    stroke-dashoffset: clamp(0, calc(1 - (var(--p, 1) * 1.7 - var(--k)) * 2.2), 1);
+  }
+
+  .sys-node {
+    opacity: clamp(0, calc((var(--p, 1) - var(--k)) * 6), 1);
   }
 
   .sys-node__ring {
@@ -1102,41 +1171,46 @@
     transform-origin: center;
   }
 
-  .js-motion .systems-art:not([data-inview]) :is(.sys-line, .sys-node) {
-    opacity: 0;
+  /* ── Handover: the building at night, lights on floor by floor ─────── */
+  .facade-tower[data-step] .ta-band {
+    opacity: clamp(0, calc(var(--p, 1) * 10 - var(--i) - 1.5), 1);
+    transition: none;
   }
 
-  .js-motion .systems-art[data-inview] .sys-line {
-    animation: art-draw 900ms ease-out var(--d) both;
+  .facade-tower[data-step] .ta-arch {
+    fill: rgb(168 214 255 / clamp(0.15, calc(var(--p, 1) * 0.9 - 0.15), 0.75));
   }
 
-  .js-motion .systems-art[data-inview] .sys-node {
-    animation: art-fade-in 300ms ease-out var(--d) both;
+  .facade-tower .ta-light {
+    opacity: clamp(0.2, calc(var(--p, 1) * 4 - 3), 1);
   }
 
-  .js-motion .systems-art[data-inview] .sys-node__ring {
-    animation: art-pulse 1.3s ease-out var(--d) 2 both;
+  /* ── Where we build: skylines rise, lights come on, the route draws ── */
+  .sky-rise {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform: scaleY(clamp(0.001, calc(var(--p, 1) * 2.4 - var(--k) * 2), 1));
   }
 
-  /* ── Handover: windows light up, the amber block lands ─────────────── */
-  .facade-window {
-    fill: var(--c-amber-hi);
+  .sky-light {
+    stroke: #a8d6ff;
+    stroke-width: 1.6;
+    opacity: clamp(0, calc((var(--p, 1) - var(--k)) * 4), 0.9);
   }
 
-  .js-motion .facade-art:not([data-inview]) .facade-window {
-    fill: var(--c-steel-2);
+  .sky-light-dot {
+    fill: #a8d6ff;
   }
 
-  .js-motion .facade-art[data-inview] .facade-window {
-    animation: art-window-on 400ms ease-out calc(var(--i) * 70ms + 300ms) both;
+  .sky-route {
+    stroke: #8fd3ff;
+    stroke-width: 1.4;
+    stroke-dasharray: 1;
+    stroke-dashoffset: clamp(0, calc(1 - var(--p, 1) * 1.25), 1);
   }
 
-  .js-motion .facade-art:not([data-inview]) .facade-block {
-    opacity: 0;
-  }
-
-  .js-motion .facade-art[data-inview] .facade-block {
-    animation: art-block-drop 750ms cubic-bezier(0.3, 1.5, 0.5, 1) 2s both;
+  .sky-pin {
+    opacity: clamp(0, calc((var(--p, 1) - var(--k)) * 5), 1);
   }
 
   /* ── Category icons: their blocks drop in once the section is built ── */
@@ -1172,46 +1246,12 @@
     }
   }
 
-  @keyframes art-draw {
-    from {
-      opacity: 1;
-      stroke-dashoffset: 1;
-    }
-    to {
-      opacity: 1;
-      stroke-dashoffset: 0;
-    }
-  }
-
   @keyframes art-fade-in {
     from {
       opacity: 0;
     }
     to {
       opacity: 1;
-    }
-  }
-
-  @keyframes art-window-on {
-    from {
-      fill: var(--c-steel-2);
-    }
-    to {
-      fill: var(--c-amber-hi);
-    }
-  }
-
-  @keyframes art-block-drop {
-    from {
-      opacity: 0;
-      transform: translateY(-60px);
-    }
-    40% {
-      opacity: 1;
-    }
-    to {
-      opacity: 1;
-      transform: none;
     }
   }
 
@@ -1230,9 +1270,25 @@
     .method-art *,
     .wall-art *,
     .systems-art *,
-    .facade-art * {
+    .skyline-art * {
       transition: none !important;
       animation: none !important;
+    }
+  }
+}
+
+@layer components {
+  /* Desktop with the 3D hero: the hero holds while the building rises, then
+     scrolls on (set by <HeroScene /> only when the page is at the top). */
+  @media (min-width: 64rem) {
+    #survey[data-scrolly] {
+      height: 175svh;
+    }
+
+    #survey[data-scrolly] > .hero-stage {
+      position: sticky;
+      top: var(--header-h);
+      min-height: calc(100svh - var(--header-h));
     }
   }
 }

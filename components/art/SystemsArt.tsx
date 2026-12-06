@@ -1,11 +1,12 @@
 import type { CSSProperties } from 'react';
-import { InView } from './InView';
+import { ScrollProgress } from './ScrollProgress';
 
 /**
  * Building services drawing themselves through a section of the building
- * (§7.8): water (pale steel), ventilation (mist) and power (amber). Where
- * they meet, nodes pulse once: the digital model checking that the routes
- * don't clash. Drawn on a dark section; decorative, with a text legend.
+ * (§7.8) as the reader scrolls (`--p`): water (pale steel), ventilation
+ * (mist) and power (cyan). Where they meet, nodes light: the digital model
+ * checking that the routes don't clash. The section is a glass building on
+ * an arcade of chrome columns. Decorative, with a text legend.
  */
 const FLOORS = [0, 1, 2];
 const X0 = 20;
@@ -14,8 +15,8 @@ const BASE = 210;
 const FH = 56; // floor height
 const ROOF = BASE - FH * 3;
 
-function riser(x: number, color: string, i: number, extra = '') {
-  return { d: `M${x} ${BASE + 18}V${ROOF + 6}${extra}`, color, i };
+function riser(x: number, color: string, i: number) {
+  return { d: `M${x} ${BASE + 18}V${ROOF + 6}`, color, i };
 }
 
 export function SystemsArt({ legend }: { legend: { water: string; air: string; power: string } }) {
@@ -36,10 +37,10 @@ export function SystemsArt({ legend }: { legend: { water: string; air: string; p
     })),
   ];
   const power = [
-    { d: `M${X0 + 10} ${BASE + 18}H110V${ROOF + 10}`, color: '#E9A23B', i: 0 },
+    { d: `M${X0 + 10} ${BASE + 18}H110V${ROOF + 10}`, color: '#8FD3FF', i: 0 },
     ...FLOORS.map((f, k) => ({
       d: `M110 ${BASE - f * FH - 28}H${X0 + 12}`,
-      color: '#E9A23B',
+      color: '#8FD3FF',
       i: 1 + k,
     })),
   ];
@@ -53,7 +54,7 @@ export function SystemsArt({ legend }: { legend: { water: string; air: string; p
     [250, ROOF - 14],
   ];
 
-  const group = (lines: { d: string; color: string; i: number }[], kind: string, delay: number) => (
+  const group = (lines: { d: string; color: string; i: number }[], kind: string, start: number) => (
     <g className={`sys-lines sys-${kind}`}>
       {lines.map((l) => (
         <path
@@ -66,14 +67,14 @@ export function SystemsArt({ legend }: { legend: { water: string; air: string; p
           fill="none"
           strokeLinecap="round"
           className="sys-line"
-          style={{ '--d': `${delay + l.i * 0.18}s` } as CSSProperties}
+          style={{ '--k': (start + l.i * 0.06).toFixed(2) } as CSSProperties}
         />
       ))}
     </g>
   );
 
   return (
-    <InView className="systems-art" threshold={0.35}>
+    <ScrollProgress className="systems-art">
       <svg
         viewBox="0 0 320 250"
         className="h-auto w-full"
@@ -125,13 +126,17 @@ export function SystemsArt({ legend }: { legend: { water: string; air: string; p
         />
 
         {group(water, 'water', 0)}
-        {group(air, 'air', 0.45)}
-        {group(power, 'power', 0.9)}
+        {group(air, 'air', 0.22)}
+        {group(power, 'power', 0.44)}
 
         {nodes.map(([x, y], i) => (
-          <g key={i} className="sys-node" style={{ '--d': `${1.6 + i * 0.12}s` } as CSSProperties}>
-            <circle cx={x} cy={y} r="9" fill="none" stroke="#E9A23B" className="sys-node__ring" />
-            <circle cx={x} cy={y} r="3.2" fill="#E9A23B" />
+          <g
+            key={i}
+            className="sys-node"
+            style={{ '--k': (0.7 + i * 0.03).toFixed(2) } as CSSProperties}
+          >
+            <circle cx={x} cy={y} r="9" fill="none" stroke="#8FD3FF" className="sys-node__ring" />
+            <circle cx={x} cy={y} r="3.2" fill="#FFFFFF" />
           </g>
         ))}
       </svg>
@@ -143,9 +148,9 @@ export function SystemsArt({ legend }: { legend: { water: string; air: string; p
           <span aria-hidden="true" className="inline-block h-1.5 w-6 bg-mist/60" /> {legend.air}
         </li>
         <li className="flex items-center gap-2">
-          <span aria-hidden="true" className="inline-block h-0.5 w-6 bg-amber" /> {legend.power}
+          <span aria-hidden="true" className="inline-block h-0.5 w-6 bg-[#8fd3ff]" /> {legend.power}
         </li>
       </ul>
-    </InView>
+    </ScrollProgress>
   );
 }

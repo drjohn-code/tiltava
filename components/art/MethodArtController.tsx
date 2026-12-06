@@ -1,73 +1,107 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { MethodEngine } from '@/components/three/method-engine';
+import { detectQuality } from '@/components/three/quality';
 
 const LAST = 5;
-/** Autoplay pace when the section isn't pinned (phones, tablets). */
-const STEP_MS = 1100;
+const SOFTWARE_GPU = /swiftshader|llvmpipe|software|basic render/i;
 
 /**
- * Drives the "How we build" illustration (MethodArt).
+ * Drives "How we build" by scroll (MethodArt + the 3D method scene).
  *
- * - Desktop: the section is pinned (BuildSection mode="scrub") and the motion
- *   engine reports the active step in `build:progress` events; the drawing
- *   follows the scroll.
- * - Otherwise: when the drawing comes into view it plays the six stages once.
- * - Without `js-motion` (reduced motion, ?motion=off, no JavaScript) it stays
- *   on the finished building, which is also what the server renders.
+ * Progress q (0 → 1) comes from the motion engine's pin on desktop
+ * (`build:progress`), and otherwise from where the drawing sits on screen:
+ * it starts as the drawing comes in and is complete before it leaves. The
+ * six stages follow q in both the SVG drawing (`data-step`) and the 3D scene,
+ * which replaces the drawing on capable devices. The matching steps-list item
+ * gets `data-art-active`.
  *
- * It also marks the matching item of the steps list with `data-art-active`.
+ * Without `js-motion` (reduced motion, ?motion=off, no JavaScript) it stays on
+ * the finished building, which is also what the server renders.
  */
-export function MethodArtController({ names, children }: { names: string[]; children: ReactNode }) {
+export function MethodArtController({
+  names,
+  tag,
+  children,
+}: {
+  names: string[];
+  tag: string;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const [step, setStep] = useState(LAST);
+  const [is3d, setIs3d] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     const html = document.documentElement.classList;
-    if (!el || !html.contains('js-motion') || html.contains('motion-lite')) return;
+    if (!el || !html.contains('js-motion')) return;
     const section = el.closest('section');
+    const pinCandidate =
+      section?.dataset.build === 'scrub' && window.matchMedia('(min-width: 1024px)').matches;
     let pinned = false;
-    let timer = 0;
-    let played = false;
+    let engine: MethodEngine | null = null;
+    let disposed = false;
+    let q = 0;
 
-    // Below the fold: start from the empty site. In view already: leave it built.
-    if (el.getBoundingClientRect().top > window.innerHeight) setStep(0);
-    else played = true;
-
-    const onProgress = (e: Event) => {
-      const detail = (e as CustomEvent<{ step: number }>).detail;
-      pinned = true;
-      window.clearInterval(timer);
-      setStep(Math.max(0, Math.min(LAST, detail.step)));
+    const set = (next: number) => {
+      q = Math.min(1, Math.max(0, next));
+      setStep(Math.min(LAST, Math.floor(q * 6)));
+      engine?.setProgress(q);
     };
-    section?.addEventListener('build:progress', onProgress);
 
-    const io = new IntersectionObserver(
+    const fromScroll = () => {
+      if (pinned) return;
+      const vh = window.innerHeight;
+      if (pinCandidate && section && section.getBoundingClientRect().top > 0) return set(0);
+      const r = el.getBoundingClientRect();
+      set((vh * 0.85 - r.top) / (vh * 0.5 + r.height));
+    };
+    const onProgress = (e: Event) => {
+      pinned = true;
+      set((e as CustomEvent<{ progress: number }>).detail.progress);
+    };
+
+    section?.addEventListener('build:progress', onProgress);
+    window.addEventListener('scroll', fromScroll, { passive: true });
+    fromScroll();
+
+    // The 3D scene: only when allowed, and only once the section is near.
+    const near = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting || played) return;
-        played = true;
-        io.disconnect();
-        // Give a pinned section a moment to take over before autoplaying.
-        window.setTimeout(() => {
-          if (pinned) return;
-          let s = 0;
-          setStep(0);
-          timer = window.setInterval(() => {
-            s += 1;
-            setStep(Math.min(s, LAST));
-            if (s >= LAST) window.clearInterval(timer);
-          }, STEP_MS);
-        }, 350);
+        if (!entry?.isIntersecting) return;
+        near.disconnect();
+        if (html.contains('motion-lite')) return;
+        void (async () => {
+          const quality = await detectQuality();
+          if (disposed || !quality.settings.webgl || !canvas.current) return;
+          if (quality.gpu && SOFTWARE_GPU.test(quality.gpu)) return;
+          let mount: typeof import('@/components/three/method-engine').mountMethod;
+          try {
+            ({ mountMethod: mount } = await import('@/components/three/method-engine'));
+          } catch {
+            return; // The drawing stays.
+          }
+          if (disposed || !canvas.current) return;
+          engine = mount(canvas.current, {
+            settings: quality.settings,
+            onReady: () => setIs3d(true),
+          });
+          engine.setProgress(q);
+        })();
       },
-      { threshold: 0.45 },
+      { rootMargin: '60% 0px' },
     );
-    io.observe(el);
+    near.observe(el);
 
     return () => {
-      io.disconnect();
-      window.clearInterval(timer);
+      disposed = true;
+      near.disconnect();
+      window.removeEventListener('scroll', fromScroll);
       section?.removeEventListener('build:progress', onProgress);
+      engine?.dispose();
     };
   }, []);
 
@@ -79,11 +113,15 @@ export function MethodArtController({ names, children }: { names: string[]; chil
   }, [step]);
 
   return (
-    <div ref={ref} className="method-art" data-step={step}>
+    <div ref={ref} className="method-art" data-step={step} data-3d={is3d ? 'ready' : undefined}>
       <p className="method-art__label mono-label">
-        <span className="text-amber">{String(step + 1).padStart(2, '0')}</span> · {names[step]}
+        <span className="method-art__num">{String(step + 1).padStart(2, '0')}</span> · {names[step]}
       </p>
-      {children}
+      <div className="method-art__stage">
+        {children}
+        <canvas ref={canvas} className="method-art__canvas" aria-hidden="true" />
+        {is3d && step === LAST && <p className="method-art__tag mono-label">{tag}</p>}
+      </div>
     </div>
   );
 }

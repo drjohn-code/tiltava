@@ -25,7 +25,10 @@ function threeChunkPatterns() {
     return fs
       .readdirSync(dir)
       .filter((f) => f.endsWith('.js'))
-      .filter((f) => fs.readFileSync(path.join(dir, f), 'utf8').includes('WebGLRenderer'))
+      .filter((f) => {
+        const code = fs.readFileSync(path.join(dir, f), 'utf8');
+        return code.includes('WebGLRenderer') || code.includes('tiltava-3d-engine');
+      })
       .map((f) => `*${f}`);
   } catch {
     return [];

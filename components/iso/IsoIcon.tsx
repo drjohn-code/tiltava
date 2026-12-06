@@ -24,9 +24,12 @@ function poly(points: readonly P3[]): string {
   return `M${points.map(project).join('L')}Z`;
 }
 
-const STEEL = { top: '#3A4E6B', left: '#1B2A40', right: '#0F1B2D' };
-const AMBER = { top: '#F5C26B', left: '#E9A23B', right: '#C9852A' };
-const STONE = { top: '#E7E1D5', left: '#C9C2B4', right: '#9E978A' };
+/** Polished metal. */
+const STEEL = { top: '#E8EEF5', left: '#AEB9C7', right: '#6F7D91' };
+/** Lit glass: the accent block. */
+const AMBER = { top: '#BFE3FF', left: '#7FC4F5', right: '#4E9BDB' };
+/** Tinted glass. */
+const STONE = { top: '#7FB8E6', left: '#4E86B8', right: '#2E5F8F' };
 type Palette = typeof STEEL;
 
 /** The three visible faces of a box at (x, y, z) with size (w, d, h). */
@@ -88,7 +91,7 @@ function House({ at: [x, y, z], size: [w, d, h], ridge }: { at: P3; size: P3; ri
           [x + w, y + d, z + h],
           [x, y + d, z + h],
         ])}
-        fill="#4A5E7C"
+        fill="#C9D3DF"
       />
       <path
         d={poly([
@@ -140,7 +143,7 @@ const ICONS: Record<CategoryId, () => ReactNode> = {
         <path d={`M${project([0.3, 3, 3])}L${project([3.1, 3, 3])}`} />
       </g>
       {[0.3, 1.7, 3.1].map((x) => (
-        <circle key={x} cx={xy([x, 3, 1.5])[0]} cy={xy([x, 3, 1.5])[1]} r="1.8" fill="#E9A23B" />
+        <circle key={x} cx={xy([x, 3, 1.5])[0]} cy={xy([x, 3, 1.5])[1]} r="1.8" fill="#4E9BDB" />
       ))}
     </>
   ),

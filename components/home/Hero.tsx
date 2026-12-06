@@ -1,4 +1,4 @@
-import { HeroFallback } from '@/components/iso/HeroFallback';
+import { TowerDrawing } from '@/components/art/MethodArt';
 import { HeroScene, type HeroSceneLabels } from '@/components/three/HeroScene';
 import { Button } from '@/components/ui/Button';
 import { Confirmable } from '@/components/ui/Confirmable';
@@ -33,11 +33,11 @@ export function Hero({
     <section
       id="survey"
       aria-labelledby="hero-title"
-      className="relative isolate overflow-hidden bg-steel text-lime"
+      className="relative isolate overflow-clip bg-steel text-lime"
       data-stage="0"
     >
       <div aria-hidden="true" className="absolute inset-0 -z-10 blueprint-grid-dark" />
-      <div className="container-site grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-12 lg:gap-6 lg:py-24">
+      <div className="hero-stage container-site grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-12 lg:gap-6 lg:py-24">
         <div className="lg:col-span-6 xl:col-span-5">
           <p className="mono-label text-amber">{content.eyebrow}</p>
           <h1 id="hero-title" className="mt-5">
@@ -66,7 +66,9 @@ export function Hero({
           ) : null}
         </div>
         <div className="hero-visual relative mx-auto w-full max-w-md lg:col-span-6 lg:max-w-none xl:col-span-7">
-          <HeroFallback className="hero-fallback h-auto w-full" />
+          <div className="hero-fallback method-art hero-tower" data-step="5">
+            <TowerDrawing tag="" uid="ta-hero" />
+          </div>
           <HeroScene labels={sceneLabels} />
         </div>
       </div>

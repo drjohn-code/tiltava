@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { MethodArt } from '@/components/art/MethodArt';
+import { Skyline } from '@/components/art/Skyline';
 import { SystemsArt } from '@/components/art/SystemsArt';
 import { WallArt } from '@/components/art/WallArt';
 import { BuildSection } from '@/components/build/BuildSection';
@@ -86,9 +87,10 @@ export default async function HomePage({ params }: Props) {
         methodHref={METHOD_ANCHOR}
         sceneLabels={{
           scan: t.raw('hero3d.scan') as string,
-          structure: t('hero3d.structure'),
-          logo: t('hero3d.logo'),
-          idle: t('hero3d.idle'),
+          base: t('hero3d.base'),
+          floors: t.raw('hero3d.floors') as string,
+          done: t('hero3d.done'),
+          hint: t('hero3d.hint'),
         }}
       />
 
@@ -236,7 +238,10 @@ export default async function HomePage({ params }: Props) {
             {home.locations.intro}
           </Hoist>
         </div>
-        <Hoist as="ul" className="mt-12 grid gap-6 lg:grid-cols-3">
+        <Hoist className="mt-10">
+          <Skyline locale={locale} uid="sky-home" />
+        </Hoist>
+        <Hoist as="ul" className="mt-8 grid gap-6 lg:grid-cols-3">
           {LOCATIONS.map((loc) => (
             <li key={loc.id}>
               <OfficeCard

@@ -1,3 +1,4 @@
+import { Skyline } from '@/components/art/Skyline';
 import { BuildSection } from '@/components/build/BuildSection';
 import { Hoist } from '@/components/build/Hoist';
 import { SiteFrame } from '@/components/layout/SiteFrame';
@@ -46,7 +47,10 @@ export default async function LocationsPage({ params }: LocaleParams) {
         <Hoist as="h2" id="regions-title" cable className="max-w-3xl">
           {t('offices.heading')}
         </Hoist>
-        <Hoist as="ul" className="mt-10 grid gap-6 lg:grid-cols-3">
+        <Hoist className="mt-10">
+          <Skyline locale={locale} uid="sky-hub" />
+        </Hoist>
+        <Hoist as="ul" className="mt-8 grid gap-6 lg:grid-cols-3">
           {LOCATIONS.map((loc) => (
             <li key={loc.id}>
               <OfficeCard
