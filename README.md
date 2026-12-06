@@ -48,3 +48,12 @@ npm run dev                  # http://localhost:3000 → redirects to /lt
 - `content/{lt,en}/`: all page copy (MDX with typed front matter, schemas in `content-collections.ts`).
 - `messages/{lt,en}.json`: UI strings.
 - `docs/CONFIRM.md`: facts the client must confirm before launch.
+
+### Motion system (the Construction Sequence)
+
+- `components/build/`: `<BuildSection>` (the scaffold reveal), `<Hoist>`, `<DimensionLine>`, `<StageLabel>` and `<BuildMeter>`. Pages pass their stages to `SiteFrame` (`stages={…}`) to get the meter.
+- `components/build/MotionRuntime.tsx` decides when each section plays. It's small and ships with the page. `MotionEngine.tsx` holds GSAP and loads only after the reader starts scrolling.
+- `lib/motion/`: the boot script inlined in `<head>` (sets `js`, `js-motion` and `motion-lite` on `<html>`), the scaffold generator, the meter mapping and the stage list.
+- `components/three/quality.ts`: 3D quality tiers via detect-gpu. Its benchmark data is copied to `public/gpu-benchmarks/` before `dev` and `build`, so nothing is fetched from a CDN.
+- `/lt/dev/motion` and `/en/dev/motion` show every part of the system for review. They're never built for Vercel production; set `DEV_PAGES=false` to leave them out elsewhere.
+- Add `?motion=full`, `?motion=lite` or `?motion=off` to any URL to force a motion tier.

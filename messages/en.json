@@ -1,4 +1,12 @@
 {
+  "404": {
+    "title": "This page isn't built yet.",
+    "body": "The address may have changed. Start from the home page or ask us directly.",
+    "home": "Home page",
+    "services": "Services",
+    "contact": "Ask us directly",
+    "metaTitle": "Page not found | Tiltava"
+  },
   "nav": {
     "services": "Services",
     "projects": "Projects",
@@ -29,7 +37,18 @@
     "close": "Dismiss suggestion"
   },
   "meter": {
-    "label": "Build progress"
+    "label": "Build progress",
+    "nav": "Build stages"
+  },
+  "stages": {
+    "prefix": "Stage",
+    "survey": "Site survey",
+    "foundation": "Foundation",
+    "structure": "Structure",
+    "envelope": "Envelope",
+    "systems": "Systems",
+    "finishes": "Finishes",
+    "handover": "Handover"
   },
   "footer": {
     "tagline": "Smarter by design. Stronger by craft.",
@@ -57,14 +76,6 @@
     "analyticsText": "Help us understand how visitors use the site, so we can improve it.",
     "marketing": "Marketing",
     "marketingText": "Help us measure how our advertising performs."
-  },
-  "404": {
-    "title": "This page isn't built yet.",
-    "body": "The address may have changed. Start from the home page or ask us directly.",
-    "home": "Home page",
-    "services": "Services",
-    "contact": "Ask us directly",
-    "metaTitle": "Page not found | Tiltava"
   },
   "breadcrumbs": {
     "home": "Home",
